@@ -1,0 +1,33 @@
+<style>
+  tr th{
+    background-color: #fcedda!important;
+    color: #ee4e34!important;
+    font-weight: bold!important;
+  }
+</style>
+<h1>Scheduled Streams</h1>
+<table>
+  <thead>
+    <tr>
+      <th>Product Name</th>
+      <th>Scheduled Time</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for stream in scheduled_streams %}
+    <tr>
+      <td>{{ stream.product.name|default:'N/A' }}</td>
+      <td>{{ stream.scheduled_start|default:'N/A' }}</td>
+      <td>
+        <form action="{% url 'seller:live_page' stream.id %}" method="post" style="display: inline;">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-sm" style="background-color: #ee4e34; color: white;">Start Live</button>
+        </form>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="3">No scheduled streams found</td></tr>
+    {% endfor %}
+  </tbody>   
+</table>

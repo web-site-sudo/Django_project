@@ -1,0 +1,204 @@
+/* Base Navbar Styles */
+.custom-navbar {
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  padding: 1rem 0;
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  transition: all 0.3s ease; /* Smooth transition for background on scroll */
+}
+
+.custom-navbar.scrolled {
+  background: rgba(255, 255, 255, 0.95);
+  padding: 0.8rem 0;
+}
+
+/* Logo Styles */
+.logo-container {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  transition: transform 0.3s ease; /* Smooth scale animation */
+}
+
+.logo-container:hover {
+  transform: scale(1.05);
+}
+
+.logo-img {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #e91e63;
+  margin-right: 10px;
+  display: block;
+}
+
+/* Brand Text */
+.brand-text {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #e91e63;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* Nav Link Styles */
+.nav-link {
+  color: #2c3e50 !important;
+  font-weight: 500;
+  padding: 0.5rem 1rem !important;
+  position: relative;
+  text-decoration: none;
+  transition: color 0.3s ease, transform 0.3s ease; /* Smooth color and scale animation */
+}
+
+/* Remove the underline dashes completely */
+.nav-link::after {
+  display: none; /* Remove the underline effect */
+}
+
+.nav-link:hover {
+  color: #e91e63 !important;
+  transform: scale(1.05); /* Subtle scale effect on hover */
+}
+
+/* Style the dropdown toggle caret with animation */
+.dropdown-toggle::after {
+  border: none;
+  content: '\25BC'; /* Downward arrow (▼) */
+  font-size: 0.6rem;
+  vertical-align: middle;
+  margin-left: 5px;
+  color: #2c3e50;
+  transition: transform 0.3s ease, color 0.3s ease; /* Smooth rotation and color change */
+}
+
+.dropdown-toggle.show::after {
+  transform: rotate(180deg); /* Rotate arrow when dropdown is open */
+}
+
+.nav-link.dropdown-toggle:hover::after {
+  color: #e91e63;
+}
+
+/* Dropdown Styles with Animation */
+.dropdown-menu.custom-dropdown {
+  border: none;
+  border-radius: 8px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  padding: 0.5rem 0;
+  min-width: 200px;
+  background-color: #fff;
+  z-index: 1031;
+  opacity: 0; /* Start hidden for animation */
+  transform: translateY(-10px); /* Start slightly above */
+  transition: opacity 0.3s ease, transform 0.3s ease; /* Smooth fade and slide */
+}
+
+.dropdown-menu.show {
+  display: block !important;
+  opacity: 1; /* Fade in */
+  transform: translateY(0); /* Slide down */
+}
+
+.dropdown-item {
+  padding: 0.5rem 1.5rem;
+  color: #2c3e50;
+  transition: background-color 0.3s ease, color 0.3s ease, padding-left 0.3s ease; /* Smooth hover effects */
+}
+
+.dropdown-item:hover {
+  background-color: #e91e63;
+  color: rgb(228, 0, 0) !important;
+  padding-left: 2rem; /* Slight shift on hover */
+}
+
+/* Toggler Styles */
+.custom-toggler {
+  border: none;
+  padding: 0.5rem;
+  transition: transform 0.3s ease; /* Smooth rotation on hover */
+}
+
+.custom-toggler:hover {
+  transform: rotate(90deg);
+}
+
+.custom-toggler:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+/* Responsive Design */
+@media (max-width: 991px) {
+  .navbar-collapse {
+      background: #ffffff;
+      border-radius: 8px;
+      margin-top: 0.5rem;
+      padding: 1rem;
+      opacity: 0;
+      transform: translateY(-10px);
+      transition: opacity 0.3s ease, transform 0.3s ease; /* Fade and slide for navbar collapse */
+  }
+
+  .navbar-collapse.show {
+      opacity: 1;
+      transform: translateY(0);
+  }
+
+  .navbar-nav {
+      width: 100%;
+  }
+
+  .nav-item {
+      margin: 0.2rem 0;
+  }
+
+  .nav-link {
+      padding: 0.75rem 1rem !important;
+      background: #f8f9fa;
+      border-radius: 5px;
+      width: 100%;
+      transition: background-color 0.3s ease, color 0.3s ease, transform 0.3s ease; /* Smooth hover effects */
+  }
+
+  .nav-link:hover {
+      background: #e91e63;
+      color: white !important;
+      transform: translateX(5px); /* Slight shift on hover for mobile */
+  }
+
+  .dropdown-toggle::after {
+      font-size: 0.8rem;
+      margin-left: 10px;
+  }
+
+  .dropdown-menu.custom-dropdown {
+      width: 100%;
+      margin-top: 0.5rem;
+      background: #f8f9fa;
+      box-shadow: none;
+      opacity: 0;
+      transform: translateY(-10px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+
+  .dropdown-menu.show {
+      opacity: 1;
+      transform: translateY(0);
+  }
+}
+
+@media (max-width: 576px) {
+  .brand-text {
+      font-size: 1.2rem;
+  }
+
+  .logo-img {
+      width: 35px;
+      height: 35px;
+  }
+}

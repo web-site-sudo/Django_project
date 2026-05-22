@@ -1,0 +1,39 @@
+{% load static %}
+<nav class="navbar navbar-expand-lg navbar-dark  fixed-top" style="background-color:#fcedda ;">
+  <div class="container-fluid">
+    <a class="navbar-brand d-flex align-items-center" href="{% url 'seller:home' %}">
+      <img src="{% static 'images/logo/logo.jpg' %}" alt="Logo" width="40" class="rounded-circle me-2">
+      <span  style="color: #ee4e34;font-weight: bold;">Mutton Mitra</span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+        <li class="nav-item">
+          <a class="btn btn-outline-light me-2" href="{% url 'seller:seller_bulk_order_list' %}" style="background-color: #ee4e34;">Bulk Requests</a>
+        </li>
+        <li class="nav-item">
+          <a class="btn btn-outline-light me-2" href="{% url 'seller:manage_prices' %}" style="background-color: #ee4e34;">
+            <i class="bi bi-plus-circle"></i> Add Price
+          </a>
+        </li>
+        <li class="nav-item">
+          <button class="btn btn-outline-light me-2" onclick="openAddProductModal()" style="background-color: #ee4e34;">
+            <i class="bi bi-plus-circle"></i> Add Product
+          </button>
+        </li>
+        <li class="nav-item">
+          <a class="btn fw-bold" href="{% url 'seller:logout' %}" style="background-color: #ee4e34;color: white;">
+            <span class="btn-logout"><i class="bi bi-box-arrow-in-right"></i> LOGOUT</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+<style>
+  .btn-logout:hover{
+    color: black;
+  }
+</style>

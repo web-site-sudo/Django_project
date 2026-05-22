@@ -1,0 +1,238 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ product.name }} - Mutton Mitra</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" 
+          rel="stylesheet" 
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" 
+          crossorigin="anonymous">
+    <!-- Video.js for live stream -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/video.js/7.20.3/video-js.min.css" rel="stylesheet" />
+    <style>
+        :root {
+            --background: #f8f9fa;
+            --text-color: #333333;
+            --card-bg: #ffffff;
+            --primary-color: #0d6efd;
+        }
+
+        [data-theme="dark"] {
+            --background: #1a1a1a;
+            --text-color: #ffffff;
+            --card-bg: #2c2c2c;
+            --primary-color: #0d6efd;
+        }
+        .product-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 20px;
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            
+        }
+
+        .thumbnail-container {
+            float: left;
+            width: 40%;
+            padding-right: 15px;
+        }
+
+        .thumbnail {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+
+        .video-js {
+            width: 100%;
+            height: 0;
+            padding-bottom: 56.25%; /* 16:9 aspect ratio */
+            position: relative;
+        }
+
+        .video-js video {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+        .main-photo {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            object-fit: cover;
+            max-height: 400px;
+        }
+        .p-details{
+            padding: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        .p-details p{
+            margin: 0;
+        }
+        .details-container {
+            clear: both;
+            padding-top: 20px;
+        }
+
+        .product-details {
+            background-color: var(--card-bg);
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        .product-details p{
+            margin: 0;
+        }
+        .progress {
+            background-color: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            transition: width 0.6s ease;
+            text-align: center;
+            color: white;
+            line-height: 20px;
+        }
+        .btn-primary {
+            background-color: #ee4e34 !important;
+            border: none !important;
+            padding: 10px 20px;
+            font-size: 1rem;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .thumbnail-container, .photos-container {
+                float: none;
+                width: 100%;
+                padding: 0;
+                margin-bottom: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+   {% include 'customer/nav_secondary.html' %}
+    <div class="product-container ">
+        <!-- Thumbnail (Left Upper) -->
+         <div class="row gap-1 align-items-stretch justify-content-around">
+            <!-- Live Stream or Thumbnail -->
+            <div class="col-md-6 card p-2 " style="background-color: #f8f9fa;">
+                <div class="h-100">
+                    {% if live_stream %}
+                        <video id="video-player" class="video-js vjs-default-skin w-100 h-auto rounded" controls autoplay playsinline>
+                            <source src="http://127.0.0.1:8080/hls/{{ live_stream.stream_key }}/index.m3u8" type="application/x-mpegURL" />
+                            <p class="vjs-no-js">Please enable JavaScript to view this live stream.</p>
+                        </video>
+                    {% else %}
+                        <img src="{% static 'customer/images/nolive.webp' %}" alt="{{ product.name }}" class="img-fluid rounded shadow-sm" />
+                        <p class="mt-3 text-muted">Sale Starts: {{ product.sell_date_time|date:"d M Y, h:i A" }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Product Photo -->
+            <div class="col-md-5 card p-2" style="background-color: #f8f9fa;">
+                <div>
+                    <img src="{{ product.photo.url|default:'/static/default-product.jpg' }}" alt="{{ product.name }}" class="img-fluid rounded shadow-sm w-100" style="max-height: 400px; object-fit: cover;" />
+                </div>
+                <div class="p-details">
+                    <p><strong> {{ product.name }}</strong></p>
+                    <p><strong>Seller:</strong> {{ product.seller.business_name }}</p>
+                    <p><strong>Description:</strong> {{ product.description }}</p>
+                </div>
+            </div>
+        </div>
+
+        
+
+        <!-- Details and Button (Below) -->
+ 
+        <div class="details-container">
+            <div class="product-details">
+                <h1><strong>{{ product.name }}</strong><span>(</span>{{ product.seller.business_name }}<span>)</span></h1>
+                <p><strong>Total Weight:</strong> {{ product.weight }} kg</p>
+                <p><strong>Available Weight:</strong> {{ product.available_weight }}</p>
+
+                <p class="mb-1"><strong>Current Price:</strong> ₹{{ price.current_price|default:'N/A' }}</p>
+                <div class="dynamic-pricing">
+                    <p class="mb-1 dynamic-price">
+                        <strong>
+                            {% if days_until_sale == 1 %}Today's Price:{% else %}{{ days_until_sale|add:'-1' }}-Days Advance:{% endif %}
+                        </strong>
+                        ₹{{ discounted_price|default:price.current_price|default:'N/A' }}
+                        {% if days_until_sale > 0 and price.current_price and discounted_price %}
+                            <span class="offer-percentage">({{ discount_percentage }}% off)</span>
+                        {% endif %}
+                    </p>
+                </div>
+                <p><strong>Available Weight:</strong> {{ product.available_weight }}</p>
+                <p><strong>Sell starts at:</strong> {{ product.sell_date_time|date:"d M Y, h:i A" }}</p>
+                <div class="progress mb-2" style="height: 20px; position: relative;">
+                <div class="progress-bar {% if item.is_fully_booked %}bg-danger{% else %}bg-success{% endif %}" 
+                    role="progressbar" 
+                    style="width: {{ booking_percentage }}%;" 
+                    aria-valuenow="{{booking_percentage }}" 
+                    aria-valuemin="0" 
+                    aria-valuemax="100">
+                </div>
+                <div class="progress-text" style="position: absolute; width: 100%; text-align: center; line-height: 20px; color: black; font-weight: bold;">
+                    {{ booking_percentage|floatformat:0 }}% Booked
+                </div>
+            </div>
+                <form action="{% url 'customer:buy_now' product.id %}" method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="product_id" value="{{ product.id }}" />
+                    <button type="submit" class="btn btn-primary">
+                        {% if is_today %}Order Now{% else %}Prebook{% endif %}
+                    </button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+   
+
+    <!-- Video.js Scripts (only if live stream exists) -->
+    {% if live_stream %}
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/video.js/7.20.3/video.min.js"></script>
+    <script>
+        var player = videojs("video-player", {
+            controls: true,
+            autoplay: true,
+            preload: "auto",
+            liveui: true,
+            html5: {
+                vhs: {
+                    enableLowInitialPlaylist: true,
+                    liveSyncDurationCount: 1,
+                    liveMaxLatencyDurationCount: 2,
+                    experimentalBufferBasedABR: true,
+                },
+            },
+        });
+
+        player.on("error", () => {
+            const error = player.error();
+            console.error(`Error: ${error.message} (Code ${error.code})`);
+        });
+    </script>
+    {% endif %}
+</body>
+
+</html>
+
+
+
+    

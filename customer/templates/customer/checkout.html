@@ -1,0 +1,474 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Checkout - Mutton Mitra</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" href="{% static 'leaflet/leaflet.min.css' %}" />
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: white;
+            color: #333333;
+        }
+
+        .checkout-container {
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: hsl(36, 100%, 97%);
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .checkout-title {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #ee3e34;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .form-control {
+            border-radius: 5px;
+            border: 1px solid #ced4da;
+            font-size: 1rem;
+            padding: 0.75rem;
+        }
+
+        .form-control.number-input {
+            width: 100px;
+            display: inline-block;
+        }
+
+        .form-control.unit-select {
+            width: 120px;
+            display: inline-block;
+            margin-left: 10px;
+        }
+
+        .btn-save {
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            border-radius: 5px;
+            background-color: #ee3e34;
+            border: none;
+            transition: background-color 0.3s, transform 0.3s;
+            color: white;
+        }
+        .btn-save:hover {
+            background-color: #d82019;
+        }
+
+        .btn-warning {
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            border-radius: 5px;
+        }
+
+        .btn-secondary {
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            border-radius: 5px;
+        }
+
+        .errorlist {
+            color: #dc3545;
+            font-size: 0.9rem;
+            margin-top: 0.25rem;
+        }
+
+        .product-details,
+        .address-details {
+            margin-bottom: 1.5rem;
+        }
+
+        .product-details .card-title,
+        .address-details .card-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .product-details .card-text,
+        .address-details .card-text {
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .messages {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1050;
+            width: 90%;
+            max-width: 500px;
+        }
+
+        #changeAddressModal .modal-dialog {
+            max-width: 900px;
+        }
+
+        #map {
+            height: 300px;
+            width: 100%;
+        }
+        #id_quantity{
+            width: 100%;
+        }
+        #id_unit{
+            width: 100%;
+        }
+    </style>
+</head>
+
+<body>
+    {% include "customer/nav.html" %}
+
+    <div class="checkout-container">
+        <h2 class="checkout-title">Checkout</h2>
+        <div class="row ">
+            <div class="col-md-6">
+                <div class="card h-100 shadow-sm product-details">
+                    <div class="card-body">
+                        <h5 class="card-title mb-4">{{ product.name }}</h5>
+                        <ul class="list-group list-group-flush mb-3">
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span class="fw-semibold">Estimated Price per kg:</span>
+                                <span>₹{{ current_price|default:"N/A" }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span class="fw-semibold">Valid until:</span>
+                                <span>{{ product.sell_date_time|date:"d M Y" }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span class="fw-semibold">Seller:</span>
+                                <span>{{ product.seller.business_name }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span class="fw-semibold">Available Weight:</span>
+                                <span>{{ available_weight }} kg</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">Shipping Address</h5>
+                        {% if customer.street_address and customer.city and customer.state and customer.postal_code %}
+                        <p class="card-text">
+                            <strong>Address:</strong><br>
+                            {{ customer.street_address }}<br>
+                            {{ customer.city }}, {{ customer.state }} - {{ customer.postal_code }}<br>
+                            {% if customer.latitude and customer.longitude %}
+                            <small class="text-muted">(Lat: {{ customer.latitude }}, Long: {{ customer.longitude
+                                }})</small>
+                            {% endif %}
+                        </p>
+                        <button type="button" class="btn btn-outline-warning mt-2" data-bs-toggle="modal"
+                            data-bs-target="#changeAddressModal">
+                            Change Address
+                        </button>
+                        {% else %}
+                        <p class="card-text text-danger">
+                            No address saved. Please add an address.
+                        </p>
+                        <button type="button" class="btn btn-outline-warning mt-2" data-bs-toggle="modal"
+                            data-bs-target="#changeAddressModal">
+                            Add Address
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <form method="post" action="{% url 'customer:buy_now' product_id=product.id %}">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+            <div class="errorlist">{{ form.non_field_errors }}</div>
+            {% endif %}
+            {{ form.product_id }} <!-- Rely solely on this -->
+            <div class="mb-3">
+                <label for="{{ form.quantity.id_for_label }}" class="form-label">Quantity</label>
+                <div class="d-flex">
+                    <div class="flex-grow-1">
+                        <div class="row">
+                            <div class="col-md-6">
+                                {{ form.quantity }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.unit }}
+                            </div>
+                        </div>
+                        
+                        
+                        {% if form.quantity.errors %}
+                        <div class="errorlist">{{ form.quantity.errors }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="ms-2">
+                        {% if form.unit.errors %}
+                        <div class="errorlist">{{ form.unit.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex justify-content-between">
+                <button type="button" class="btn btn-secondary" onclick="history.back()">Cancel</button>
+                <button type="submit" class="btn btn-save">Confirm Order</button>
+            </div>
+            
+
+        </form>
+    </div>
+
+    <!-- Change Address Modal with Integrated Map -->
+    <div class="modal fade" id="changeAddressModal" tabindex="-1" aria-labelledby="changeAddressModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="changeAddressModalLabel">Update Address</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <!-- <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <form method="post" action="{% url 'customer:update_address' %}" id="addressForm">
+                                {% csrf_token %}
+                                <div class="mb-3">
+                                    <label for="street_address" class="form-label">Street Address</label>
+                                    <input type="text" class="form-control" id="street_address" name="street_address"
+                                        value="{{ customer.street_address }}" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="city" class="form-label">City</label>
+                                    <input type="text" class="form-control" id="city" name="city"
+                                        value="{{ customer.city }}" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="state" class="form-label">State</label>
+                                    <input type="text" class="form-control" id="state" name="state"
+                                        value="{{ customer.state }}" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="postal_code" class="form-label">Postal Code</label>
+                                    <input type="text" class="form-control" id="postal_code" name="postal_code"
+                                        value="{{ customer.postal_code }}" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="latitude" class="form-label">Latitude</label>
+                                    <input type="number" step="any" class="form-control" id="latitude" name="latitude"
+                                        value="{{ customer.latitude }}" readonly>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="longitude" class="form-label">Longitude</label>
+                                    <input type="number" step="any" class="form-control" id="longitude" name="longitude"
+                                        value="{{ customer.longitude }}" readonly>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Save Address</button>
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                            </form>
+                        </div>
+                        <div class="col-md-6">
+                            <div id="map"></div>
+                            <p class="mt-2">Selected Location: <span id="selectedLocation">Click or drag to
+                                    select</span></p>
+                        </div>
+                    </div>
+                </div> -->
+                <div class="modal-body">
+                    <form method="post" action="{% url 'customer:update_address' %}" id="addressForm">
+                        {% csrf_token %}
+                        <div class="row">
+                            <!-- Full-width Form Section -->
+                            <div class="col-6">
+                                <!-- Street Address -->
+                                <div class="mb-3">
+                                    <label for="street_address" class="form-label">Street Address</label>
+                                    <input type="text" class="form-control" id="street_address" name="street_address"
+                                        value="{{ customer.street_address }}" required>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <!-- City -->
+                                <div class="mb-3">
+                                    <label for="city" class="form-label">City</label>
+                                    <input type="text" class="form-control" id="city" name="city"
+                                        value="{{ customer.city }}" required>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <!-- State -->
+                                <div class="mb-3">
+                                    <label for="state" class="form-label">State</label>
+                                    <input type="text" class="form-control" id="state" name="state"
+                                        value="{{ customer.state }}" required>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <!-- Postal Code -->
+                                <div class="mb-3">
+                                    <label for="postal_code" class="form-label">Postal Code</label>
+                                    <input type="text" class="form-control" id="postal_code" name="postal_code"
+                                        value="{{ customer.postal_code }}" required>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <!-- Latitude -->
+                                <div class="mb-3">
+                                    <label for="latitude" class="form-label">Latitude</label>
+                                    <input type="number" step="any" class="form-control" id="latitude" name="latitude"
+                                        value="{{ customer.latitude }}" readonly>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <!-- Longitude -->
+                                <div class="mb-3">
+                                    <label for="longitude" class="form-label">Longitude</label>
+                                    <input type="number" step="any" class="form-control" id="longitude" name="longitude"
+                                        value="{{ customer.longitude }}" readonly>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Full-width Map Section -->
+                        <div class="col-12">
+                            <div id="map" style="height: 300px; border-radius: 10px; border: 1px solid #ddd;"></div>
+                            <p class="mt-2 text-muted">
+                                Selected Location: <span id="selectedLocation" class="fw-semibold text-dark">Click or
+                                    drag to select</span>
+                            </p>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="col-12 d-flex justify-content-between mt-3">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                            <button type="submit" class="btn btn-save">Save Address</button>
+                        </div>
+                </div>
+                </form>
+            </div>
+
+        </div>
+    </div>
+    </div>
+
+    <script src="{% static 'leaflet/leaflet.min.js' %}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+        crossorigin="anonymous"></script>
+    <script>
+        // Auto-dismiss messages after 3 seconds
+        document.addEventListener('DOMContentLoaded', () => {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(alert => {
+                setTimeout(() => {
+                    alert.classList.remove('show');
+                    alert.classList.add('fade');
+                    setTimeout(() => alert.remove(), 150);
+                }, 3000);
+            });
+        });
+
+        // Map initialization
+        let map, marker;
+        function initMap() {
+            if (!map) {
+                const defaultLocation = { lat: 20.5937, lng: 78.9629 }; // Center of India
+                map = L.map('map').setView([defaultLocation.lat, defaultLocation.lng], 5);
+
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                }).addTo(map);
+
+                delete L.Icon.Default.prototype._getIconUrl;
+                L.Icon.Default.mergeOptions({
+                    iconRetinaUrl: '{% static "leaflet/images/marker-icon-2x.png" %}',
+                    iconUrl: '{% static "leaflet/images/marker-icon.png" %}',
+                    shadowUrl: '{% static "leaflet/images/marker-shadow.png" %}'
+                });
+
+                marker = L.marker([defaultLocation.lat, defaultLocation.lng], { draggable: true }).addTo(map);
+            }
+
+            setTimeout(() => {
+                map.invalidateSize();
+            }, 100);
+
+            const latInput = document.getElementById('latitude').value;
+            const lngInput = document.getElementById('longitude').value;
+            if (latInput && lngInput) {
+                const lat = parseFloat(latInput);
+                const lng = parseFloat(lngInput);
+                map.setView([lat, lng], 12);
+                marker.setLatLng([lat, lng]);
+                updateLocationDisplay({ lat, lng });
+            } else if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        const userLocation = {
+                            lat: position.coords.latitude,
+                            lng: position.coords.longitude,
+                        };
+                        map.setView([userLocation.lat, userLocation.lng], 12);
+                        marker.setLatLng([userLocation.lat, userLocation.lng]);
+                        updateLocationDisplay(userLocation);
+                    },
+                    () => {
+                        updateLocationDisplay(defaultLocation);
+                    }
+                );
+            } else {
+                updateLocationDisplay(defaultLocation);
+            }
+
+            map.on('click', (event) => {
+                const location = {
+                    lat: event.latlng.lat,
+                    lng: event.latlng.lng,
+                };
+                marker.setLatLng([location.lat, location.lng]);
+                updateLocationDisplay(location);
+            });
+
+            marker.on('dragend', () => {
+                const location = {
+                    lat: marker.getLatLng().lat,
+                    lng: marker.getLatLng().lng,
+                };
+                updateLocationDisplay(location);
+            });
+
+            function updateLocationDisplay(location) {
+                document.getElementById('selectedLocation').textContent = `Lat: ${location.lat.toFixed(4)}, Lng: ${location.lng.toFixed(4)}`;
+                document.getElementById('latitude').value = location.lat;
+                document.getElementById('longitude').value = location.lng;
+            }
+        }
+
+        document.getElementById('changeAddressModal').addEventListener('shown.bs.modal', function () {
+            if (typeof L === 'undefined') {
+                setTimeout(() => {
+                    if (typeof L !== 'undefined') {
+                        initMap();
+                    } else {
+                        alert('Failed to load Leaflet library.');
+                    }
+                }, 1000);
+            } else {
+                initMap();
+            }
+        });
+    </script>
+</body>
+
+</html>

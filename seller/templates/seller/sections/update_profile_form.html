@@ -1,0 +1,243 @@
+<!-- templates/seller/sections/update_profile_form.html
+<div class="update-profile-form">
+    <h2>Update Profile</h2>
+    <div class="card">
+        <div class="card-body">
+            <form id="updateProfileForm" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="id_first_name" class="form-label">First Name:</label>
+                    {{ form.first_name }}
+                    {% if form.first_name.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.first_name.errors %}
+                                <p>{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="mb-3">
+                    <label for="id_last_name" class="form-label">Last Name:</label>
+                    {{ form.last_name }}
+                    {% if form.last_name.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.last_name.errors %}
+                                <p>{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="mb-3">
+                    <label for="id_business_name" class="form-label">Business Name:</label>
+                    {{ form.business_name }}
+                    {% if form.business_name.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.business_name.errors %}
+                                <p>{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="mb-3">
+                    <label for="id_email" class="form-label">Email:</label>
+                    {{ form.email }}
+                    {% if form.email.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.email.errors %}
+                                <p>{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="mb-3">
+                    <label for="id_phone_number" class="form-label">Phone Number:</label>
+                    {{ form.phone_number }}
+                    {% if form.phone_number.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.phone_number.errors %}
+                                <p>{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="mb-3">
+                    <label for="id_profile_photo" class="form-label">Profile Photo:</label>
+                    {{ form.profile_photo }}
+                    {% if form.profile_photo.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.profile_photo.errors %}
+                                <p>{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    {% if form.instance.profile_photo %}
+                        <p>Current: <img src="{{ form.instance.profile_photo.url }}" alt="Profile Photo" style="max-width: 100px; max-height: 100px;"></p>
+                    {% endif %}
+                </div>
+                <button type="button" class="btn btn-primary mt-3" id="submitUpdateProfileForm">Save Profile</button>
+                <button type="button" class="btn btn-secondary mt-3" id="cancelUpdateProfile">Cancel</button>
+            </form>
+        </div>
+    </div>
+</div> -->
+
+
+
+
+<style>
+    .update-profile-form {
+        max-width: 700px;
+        margin: 2rem auto;
+        padding: 2rem;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+    .card-body{
+        background: whitesmoke;
+    }
+    label{
+        display: block;
+        color: #ee4e34!important;
+    }
+    .update-profile-form h2 {
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        color: #ee4e34;
+        text-align: center;
+        border-bottom: 2px solid #eee;
+        padding-bottom: 1rem;
+    }
+
+    .update-profile-form img {
+        margin-top: 0.5rem;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+    }
+
+    .update-profile-form .btn {
+        padding: 0.5rem 1.5rem;
+        border-radius: 30px;
+        font-weight: 500;
+        transition: all 0.2s ease-in-out;
+    }
+
+    .update-profile-form .btn:hover {
+        transform: translateY(-2px);
+    }
+
+    .update-profile-form .form-control:focus {
+        box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25);
+    }
+
+    .update-profile-form .invalid-feedback p {
+        margin: 0;
+        font-size: 0.9rem;
+        color: #dc3545;
+    }
+    .btn-cancel {
+        background-color: #ee4e34;
+        color: white;
+        border: 1px solid #f5c6cb;
+    }
+    .btn-cancel:hover {
+        background-color: #fcedda;
+        color: #ee4e34;
+    }
+    @media (max-width: 576px) {
+        .update-profile-form {
+            padding: 1rem;
+        }
+    }
+</style>
+
+<!-- templates/seller/sections/update_profile_form.html -->
+<div class="update-profile-form">
+    <h2>Update Profile</h2>
+    <div class="card">
+        <div class="card-body">
+            <form id="updateProfileForm" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="id_first_name" class="form-label">First Name:</label>
+                    {{ form.first_name }}
+                    {% if form.first_name.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.first_name.errors %}
+                                <p>{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="mb-3">
+                    <label for="id_last_name" class="form-label">Last Name:</label>
+                    {{ form.last_name }}
+                    {% if form.last_name.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.last_name.errors %}
+                                <p>{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="mb-3">
+                    <label for="id_business_name" class="form-label">Business Name:</label>
+                    {{ form.business_name }}
+                    {% if form.business_name.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.business_name.errors %}
+                                <p>{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="mb-3">
+                    <label for="id_email" class="form-label">Email:</label>
+                    {{ form.email }}
+                    {% if form.email.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.email.errors %}
+                                <p>{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="mb-3">
+                    <label for="id_phone_number" class="form-label">Phone Number:</label>
+                    {{ form.phone_number }}
+                    {% if form.phone_number.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.phone_number.errors %}
+                                <p>{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="mb-3">
+                    <label for="id_profile_photo" class="form-label">Profile Photo:</label>
+                    {{ form.profile_photo }}
+                    {% if form.profile_photo.errors %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in form.profile_photo.errors %}
+                                <p>{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    {% if form.instance.profile_photo %}
+                        <p style="color: #ee4e34;">Current: <img src="{{ form.instance.profile_photo.url }}" alt="Profile Photo" style="max-width: 100px; max-height: 100px;"></p>
+                    {% endif %}
+                </div>
+                <div class="d-flex justify-content-center gap-3 mt-4">
+                    <button type="button" class="btn btn-outline-danger" id="submitUpdateProfileForm">
+                        <i class="bi bi-save me-1"></i> Save Profile
+                    </button>
+                    <button type="button" class="btn btn-cancel" id="cancelUpdateProfile">
+                        <i class="bi bi-x-circle me-1"></i> Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<!-- Bootstrap Icons (if needed) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">

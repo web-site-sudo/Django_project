@@ -1,0 +1,247 @@
+<!-- customer/templates/customer/order_detail.html -->
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Order #{{ order.id }} Details - Mutton Mitra</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      .container {
+        max-width: 1200px;
+        padding-bottom: 2rem;
+      }
+      .container h2 {
+        color: #ee3e34;
+      }
+      .order-card {
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        border-radius: 8px;
+        overflow: hidden;
+        margin-bottom: 1.5rem;
+        border: 1px solid #eee;
+      }
+
+      .card-header {
+        background-color: #fcedda;
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid #eee;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .order-status {
+        font-weight: 500;
+        text-transform: capitalize;
+      }
+
+      .status-pending { color: #e67e22; }
+      .status-confirmed { color: #2980b9; }
+      .status-shipped { color: #f1c40f; }
+      .status-delivered { color: #27ae60; }
+      .status-cancelled { color: #c0392b; }
+
+      .order-date {
+        color: #7f8c8d;
+        font-size: 0.9rem;
+      }
+
+      .product-card {
+        background-color: #fff;
+        border: 1px solid #eee;
+        border-radius: 6px;
+        margin-bottom: 1rem;
+      }
+
+      .card-title {
+        font-size: 1.25rem;
+        margin-bottom: 1.5rem;
+        color: #2c3e50;
+      }
+
+      .product-name {
+        font-weight: 600;
+        color: #34495e;
+        margin-bottom: 0.5rem;
+      }
+
+      .btn-back {
+        color: #ee4e34;
+        background-color: #fcedda;
+        border-color: #fcedda;
+        padding: 0.5rem 1.5rem;
+      }
+
+      .btn-back:hover {
+        color: white;
+        background-color: #ee3e34;
+        border-color: #ee3e34;
+      }
+
+      .btn-danger {
+        padding: 0.5rem 1.5rem;
+        background-color: #de8383;
+      }
+
+      .estimated {
+        color: #e67e22;
+        font-style: italic;
+      }
+
+      .product-image {
+        max-width: 150px;
+        height: auto;
+        border-radius: 6px;
+      }
+
+      .original-price {
+        text-decoration: line-through;
+        color: #7f8c8d;
+        margin-right: 0.5rem;
+      }
+
+      .discount-info {
+        color: #e74c3c;
+        font-weight: 500;
+      }
+
+      @media (max-width: 768px) {
+        .card-header {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 0.5rem;
+        }
+
+        .order-date {
+          font-size: 0.8rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    {% include "customer/nav.html" %}
+
+    <div class="container mt-4">
+      <h2>Order #{{ order.id }} Details</h2>
+      <!-- Display messages -->
+
+
+      <div class="card mb-3 order-card">
+        <div class="card-header">
+          <span class="order-status status-{{ order.get_status_display|lower }}">
+            Status: {{ order.get_status_display }}
+          </span>
+          <span class="order-date">
+            Placed on: {{ order.created_at|date:"F j, Y" }}
+          </span>
+        </div>
+        <div class="card-body">
+          <h5 class="card-title">
+            Total Price: 
+            {% if order.status == 'P' %}
+              <span class="estimated">₹{{ order.total_price }} (Estimated)</span>
+            {% else %}
+              ₹{{ order.total_price }}
+            {% endif %}
+          </h5>
+          <p><strong>Shipping Address:</strong> {{ order.shipping_address }}</p>
+          <p><strong>Last Updated:</strong> {{ order.updated_at|date:"F j, Y, H:i" }}</p>
+
+          <!-- Items List -->
+          <h5 class="mt-4">Items in this Order</h5>
+          <div class="row">
+            {% for item in order.items.all %}
+            <div class="col-md-6 mb-3">
+              <div class="card product-card">
+                <div class="card-body">
+                  <div class="row">
+                    <div class="col-md-4">
+                      {% if item.product and item.product.photo %}
+                        <img src="{{ item.product.photo.url }}" alt="{{ item.product.name }}" class="product-image" />
+                      {% else %}
+                        <p>No image available</p>
+                      {% endif %}
+                    </div>
+                    <div class="col-md-8">
+                      <h6 class="product-name">
+                        {{ item.product.name|default:"Product Removed" }}
+                      </h6>
+                      <p>
+                        <strong>Quantity:</strong> {{ item.quantity }} kg<br />
+                        <strong>Price per kg:</strong> 
+                        {% if item.item_status == 'P' %}
+                          <!-- For pending items, show estimated original and discounted prices -->
+                          {% if item.discount_percentage and item.discount_percentage > 0 and item.seller.prices.first %}
+                            {% with original_price=item.seller.prices.first.current_price discounted_price=item.get_estimated_price %}
+                              <span class="original-price">₹{{ original_price|floatformat:2 }}</span>
+                              <span class="estimated">₹{{ discounted_price|default:'N/A' }} (Estimated)</span>
+                            {% endwith %}
+                          {% else %}
+                            <span class="estimated">₹{{ item.get_estimated_price|default:'N/A' }} (Estimated)</span>
+                          {% endif %}
+                        {% else %}
+                          <!-- For confirmed items, show original and discounted prices if applicable -->
+                          {% if item.discount_percentage and item.discount_percentage > 0 and item.seller.prices.first %}
+                            {% with original_price=item.seller.prices.first.current_price %}
+                              <span class="original-price">₹{{ original_price|floatformat:2 }}</span>
+                              ₹{{ item.price|default:'N/A' }}
+                            {% endwith %}
+                          {% else %}
+                            ₹{{ item.price|default:'N/A' }}
+                          {% endif %}
+                        {% endif %}<br />
+                        {% if item.discount_percentage and item.discount_percentage > 0 %}
+                          <span class="discount-info">Discount: {{ item.discount_percentage }}% off</span><br />
+                        {% endif %}
+                        {% if item.seller %}
+                          <strong>Seller:</strong> {{ item.seller.first_name }} {{ item.seller.last_name }}<br />
+                          <strong>Business Name:</strong> {{ item.seller.business_name }}<br />
+                        {% else %}
+                          <strong>Seller:</strong> Seller Removed<br />
+                        {% endif %}
+                        <strong>Status:</strong> {{ item.get_item_status_display }}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="d-flex gap-2 mt-4">
+            <!-- Cancel Order Button -->
+            <a href="{% url 'customer:orders' %}" class="btn btn-back">
+              Back to Orders
+            </a>
+            {% if order.can_be_modified %}
+            <form action="{% url 'customer:cancel_order' order.id %}" method="POST" style="display: inline;">
+              {% csrf_token %}
+              <button
+              type="submit"
+              class="btn btn-danger"
+              onclick="return confirm('Are you sure you want to cancel this order? This action cannot be undone.')"
+              >
+              Cancel Order
+            </button>
+          </form>
+          {% endif %}
+          </div>
+          <!-- Show message if order is cancelled -->
+          {% if order.status == 'X' %}
+            <div class="mt-2 text-danger">
+              This order was cancelled by {% if order.cancelled_by == 'C' %}the customer{% else %}the seller{% endif %}.
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    {% include "customer/footer.html" %}
+  </body>
+</html>

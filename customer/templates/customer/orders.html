@@ -1,0 +1,295 @@
+<!-- customer/templates/customer/orders.html -->
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Orders - Mutton Mitra</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      .container {
+        max-width: 1200px;
+        padding-bottom: 2rem;
+      }
+      .header{
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+      }
+      h2{
+        color: #ee3e34;
+      }
+
+      .order-card {
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        border-radius: 8px;
+        overflow: hidden;
+        margin-bottom: 1.5rem;
+        border: 1px solid #eee;
+        position: relative; /* Added for tag positioning */
+      }
+
+      .card-header {
+        background-color: #f8f9fa;
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid #eee;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .order-status {
+        font-weight: 500;
+        text-transform: capitalize;
+      }
+
+      .status-pending {
+        color: #e67e22;
+      }
+      .status-confirmed {
+        color: #2980b9;
+      }
+      .status-shipped {
+        color: #8e44ad;
+      }
+      .status-delivered {
+        color: #27ae60;
+      }
+      .status-cancelled {
+        color: #c0392b;
+      }
+
+      .order-date {
+        color: #7f8c8d;
+        font-size: 0.9rem;
+      }
+
+      .product-card {
+        background-color: #fff;
+        border: 1px solid #eee;
+        border-radius: 6px;
+        transition: transform 0.2s;
+      }
+
+      .product-card:hover {
+        transform: translateY(-2px);
+      }
+
+      .card-title {
+        font-size: 1.25rem;
+        margin-bottom: 1.5rem;
+        color: #2c3e50;
+      }
+
+      .product-name {
+        font-weight: 600;
+        color: #34495e;
+        margin-bottom: 0.5rem;
+      }
+
+      .btn-sec {
+        color: #ee3e34 !important;
+        background-color: #fcedda !important;
+        border-color: #fcedda;
+        padding: 0.5rem 1.5rem;
+      }
+
+      .btn-sec:hover {
+        color: white !important;
+        background-color: #ee3e34!important;
+        border-color: #ee3e34 !important;
+      }
+      .btn-sec:active{
+        background-color: #ee3e34 !important;
+        border-color: #ee3e34 !important;
+      }
+      .btn-cancle {
+        color: red;
+        padding: 0.5rem 1.5rem;
+        background-color: #fcedda;
+        border-color: #fcedda;
+        border-style: none;
+        border-radius: 0.375rem;
+        height: 42px;
+      }
+      .btn-cancle:hover {
+        color: white;
+        background-color: #ee3e34;
+        border-color: #ee3e34;
+      }
+      .estimated {
+        color: #e67e22;
+        font-style: italic;
+      }
+
+      .order-type {
+        font-size: 0.9rem;
+        font-style: italic;
+        color: #555;
+      }
+
+      .bulk-tag {
+        
+        top: 10px;
+        right: 10px;
+        background-color: #28a745; /* Green for bulk */
+        color: white;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: bold;
+        text-transform: uppercase;
+      }
+
+      @media (max-width: 768px) {
+        .card-header {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 0.5rem;
+        }
+
+        .order-date {
+          font-size: 0.8rem;
+        }
+
+        .product-card {
+          margin-bottom: 1rem;
+        }
+
+        .bulk-tag {
+          top: 5px;
+          right: 5px;
+          font-size: 10px;
+          padding: 3px 6px;
+        }
+      }
+      .scroll-to-top {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        color: black; 
+        font-size: 24px;
+        width: 40px;
+        height: 40px;
+        text-align: center;
+        line-height: 40px;
+        border-radius: 50%;
+        text-decoration: none;
+        cursor: pointer;
+        z-index: 100;
+        border: 2px solid black;
+      }
+
+    </style>
+  </head>
+  <body>
+    {% include "customer/nav_secondary.html" %}
+    <div id="top"></div>
+    <a href="#top" id="scrollToTopBtn" class="scroll-to-top">⮝</a>
+    <div class="container mt-4">
+      <div class="header">
+      <h2>My Orders</h2>
+       <a href="{% url 'customer:home' %}" class="btn btn-sec mt-3" style="margin-left: 3rem;">
+        Continue Shopping
+      </a>
+      </div>
+      <!-- Display messages -->
+      {% for order in orders %}
+      <div class="card mb-3 order-card">
+        
+        <div class="card-header">
+          Order #{{ order.id }} - 
+            {{ order.get_status_display }}
+            {% if order.is_bulk_order %}
+            <span class="bulk-tag">Bulk order</span>
+            {% endif %}
+          <span class="order-date">{{ order.created_at|date:"F j, Y" }}</span>
+          
+        </div>
+
+        <div class="card-body">
+          <h5 class="card-title">
+            Total: 
+            {% if order.status == 'P' %}
+              <span class="estimated">₹{{ order.total_price }} (Estimated)</span>
+            {% else %}
+              ₹{{ order.total_price }}
+            {% endif %}
+            
+          </h5>
+          <div class="row">
+            {% for item in order.items.all %}
+            <div class="col-md-4 mb-3">
+              <div class="card product-card">
+                <div class="card-body">
+                  <h6 class="card-subtitle mb-2 text-muted">
+                    {{ item.product.name|default:"Product Removed" }}
+                  </h6>
+                  <p class="card-text">
+                    Quantity: {{ item.quantity }} kg<br />
+                    Price per kg: 
+                    {% if item.item_status == 'P' %}
+                      <span class="estimated">₹{{ item.get_estimated_price|default:'N/A' }} (Estimated)</span>
+                    {% else %}
+                      ₹{{ item.price|default:'N/A' }}
+                    {% endif %}
+                    <br />
+                    Seller: {{ item.seller.business_name|default:"Seller Removed" }}
+                  </p>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          <div class="d-flex gap-2">
+            {% if order.can_be_modified %}
+            <form action="{% url 'customer:cancel_order' order.id %}" method="POST" style="display: inline;">
+              {% csrf_token %}
+              <button
+              type="submit"
+              class=" btn-cancle"
+              onclick="return confirm('Are you sure you want to cancel this order? This action cannot be undone.')"
+              >
+              Cancel Order
+              </button>
+          </form>
+          {% endif %}
+          <a href="{% url 'customer:order_detail' order.id %}" class="btn btn-sec">
+            View Details
+          </a>
+          </div>
+          {% if order.status == 'X' %}
+            <div class="mt-2 text-danger">
+              This order was cancelled by {% if order.cancelled_by == 'C' %}the customer{% else %}the seller{% endif %}.
+            </div>
+          {% endif %}
+        </div>
+      </div>
+      {% empty %}
+      <div>No orders found.</div>
+      {% endfor %}
+       
+    </div>
+
+    {% include "customer/footer.html" %}
+    <script>
+      const scrollToTopBtn = document.getElementById('scrollToTopBtn');
+
+// Smooth scroll to top when the button is clicked
+      scrollToTopBtn.addEventListener('click', function(e) {
+        e.preventDefault(); // Prevent default anchor behavior
+        window.scrollTo({
+          top: 0,
+          behavior: 'smooth' // Smooth scrolling
+        });
+      });
+    </script>
+  </body>
+</html>

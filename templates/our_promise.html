@@ -1,0 +1,132 @@
+{% load static %}
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Our Promises - Mutton Shop</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: whitesmoke;
+      color: #fff;
+    }
+
+    header {
+      display:flex;
+      justify-content: center;
+      align-items: center;
+      background: #fcedda;
+      padding: 10px 20px;
+      height: 60px;
+    }
+
+    header span {
+      font-size: 20px;
+      font-weight: bold;
+      color: #ee4e34;
+      text-shadow: 2px 2px 10px rgba(0,0,0,0.1);
+    }
+    .btn-home{
+      background-color: #ee4e34;
+      color: #fff;
+      padding: 5px 10px;
+      text-decoration: none;
+      border-radius: 5px;
+      font-size:15px;
+      position: absolute;
+      right: 20px;
+      top: 25px;
+      font-weight: bold;
+    }
+    .btn-home:hover {
+      background-color: #d43f2a;
+      color: black;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 60px auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 30px;
+    }
+
+    .promise-card {
+      background: #fcedda;
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.7);
+      transform: perspective(1000px) rotateY(-2deg);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .promise-card:hover {
+      transform: perspective(1000px) rotateY(0deg) scale(1.03);
+      box-shadow: 0 20px 40px rgba(255,76,76,0.3);
+    }
+
+    .promise-card img {
+      width: 100%;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+    }
+
+    .promise-card h3 {
+      color: #ee4e34;
+      margin-top: 0;
+    }
+
+    .promise-card p {
+      font-size: 1.1em;
+      color: #ee4e34;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <span>Our Promises</span>
+    <a class="btn-home" href="{% url 'customer:home' %}">HOME</a>
+  </header>
+
+  <div class="container">
+    <div class="promise-card">
+      <img src="{% static 'customer/images/fresh_mutton.jpg' %}" alt="Fresh Mutton">
+      <h3>Unmatched Freshness</h3>
+      <p>We promise the freshest cuts of mutton, delivered daily and handled with care.</p>
+    </div>
+    <div class="promise-card">
+      <img src="{% static 'customer/images/butchers-counter.jpg' %}" alt="Hygienic Cutting">
+      <h3>Hygienic Processing</h3>
+      <p>All meat is prepared in clean, temperature-controlled environments for your safety.</p>
+    </div>
+    <div class="promise-card">
+      <img src="{% static 'customer/images/meat-at-grocery.jpg' %}" alt="Sustainable Farming">
+      <h3>Ethical Sourcing</h3>
+      <p>We support sustainable farming and source only from certified ethical farms.</p>
+    </div>
+    <div class="promise-card">
+      <img src="{% static 'customer/images/background-top-view.jpg' %}" alt="Affordable Pricing">
+      <h3>Fair Prices</h3>
+      <p>Top quality meat at affordable prices — because everyone deserves the best.</p>
+    </div>
+    <div class="promise-card">
+        <img src="{% static 'customer/images/background-top-view.jpg' %}" alt="Affordable Pricing">
+        <h3>Eco-Friendly Packaging</h3>
+        <p>We use recyclable and biodegradable materials to protect the planet.</p>
+      </div>
+      <div class="promise-card">
+        <img src="{% static 'customer/images/background-top-view.jpg' %}" alt="Affordable Pricing">
+        <h3>Customer Support Promise</h3>
+        <p>Your satisfaction matters. Our team is always here to help with questions or feedback.</p>
+      </div>
+  
+  </div>
+
+</body>
+</html>
