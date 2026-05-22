@@ -1,0 +1,40 @@
+<!-- templates/seller/sections/profile.html -->
+
+
+<div class="profile-details">
+    <h2>Profile Details</h2>
+    <p><strong>Username:</strong> {{ seller.username }}</p>
+    <p><strong>Full Name:</strong> {{ seller.first_name }} {{ seller.last_name }}</p>
+    <p><strong>Business Name:</strong> {{ seller.business_name }}</p>
+    <p><strong>Email:</strong> {{ seller.email|default:"Not provided" }}</p>
+    <p><strong>Phone Number:</strong> {{ seller.phone_number }}</p>
+    <p><strong>Aadhar Number:</strong> {{ seller.aadhar_number }}</p>
+    <p><strong>Address:</strong>
+        {% if seller.street_address %}{{ seller.street_address }}, {% endif %}
+        {% if seller.city %}{{ seller.city }}, {% endif %}
+        {% if seller.state %}{{ seller.state }}, {% endif %}
+        {% if seller.country %}{{ seller.country }}{% endif %}
+        {% if seller.postal_code %} - {{ seller.postal_code }}{% endif %}
+        {% if not seller.street_address and not seller.city and not seller.state and not seller.country and not seller.postal_code %}
+            Not provided
+        {% endif %}
+    </p>
+    <p><strong>Location:</strong>
+        {% if seller.latitude and seller.longitude %}
+            Latitude: {{ seller.latitude }}, Longitude: {{ seller.longitude }}
+        {% else %}
+            Not provided
+        {% endif %}
+    </p>
+    <p><strong>Verified:</strong> {% if seller.is_verified %}Yes{% else %}No{% endif %}</p>
+    {% if seller.profile_photo %}
+        <p><strong>Profile Photo:</strong></p>
+        <img src="{{ seller.profile_photo.url }}" alt="Profile Photo" style="max-width: 150px; border-radius: 8px;">
+    {% else %}
+        <p><strong>Profile Photo:</strong> Not provided</p>
+    {% endif %}
+    <div class="d-flex gap-2 mt-3">
+        <button class="btn btn-primary" id="updateProfileBtn" data-bs-toggle="modal" data-bs-target="#updateProfileModal">Update Profile</button>
+        <button class="btn btn-secondary" id="updateLocationBtn" data-bs-toggle="modal" data-bs-target="#updateLocationModal">Update Location</button>
+    </div>
+</div>

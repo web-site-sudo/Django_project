@@ -1,0 +1,31 @@
+
+<style>
+  tr th{
+    background-color: #fcedda !important;
+  color: #ee4e34 !important;
+  font-weight: bold !important;
+  }
+</style>
+<h1>Live Streams</h1>
+<table>
+  <thead>
+    <tr>
+      <th>Product Name</th>
+      <th>Scheduled Time</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for stream in live_streams %}
+    <tr>
+      <td>{{ stream.product.name|default:'N/A' }}</td>
+      <td>{{ stream.scheduled_start|default:'N/A' }}</td>
+      <td>
+        <button onclick="stopLive({{ stream.id }})" style="background-color: #ee4e34; color: white;border-radius: 5px;">Stop</button>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="3">No live streams found</td></tr>
+    {% endfor %}
+  </tbody>   
+</table>

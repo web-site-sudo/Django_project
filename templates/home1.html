@@ -1,0 +1,308 @@
+{% load static %}
+{% load price_filters %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mutton Mitra</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <!-- Google Fonts: Montserrat -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&display=swap" rel="stylesheet">
+    <style>
+        /* Hero Section Styles */
+        .hero-section {
+          position: relative;
+          height: 100vh;
+          overflow: hidden;
+        }
+        .hero-image {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+        }
+        .hero-text {
+          position: absolute;
+          top: 50%;
+          left: 10%;
+          transform: translateY(-50%);
+          color: white;
+          text-align: left;
+          font-family: 'Montserrat', sans-serif;
+        }
+        .hero-text h1 {
+          font-size: 3rem;
+          font-weight: bold;
+          text-transform: uppercase;
+        }
+        .hero-text p {
+          font-size: 1.5rem;
+          text-transform: uppercase;
+        }
+        .scroll-indicator {
+          position: absolute;
+          bottom: 20px;
+          left: 50%;
+          transform: translateX(-50%);
+          color: white;
+          font-size: 2rem;
+        }
+
+        /* Navbar Styles */
+        .navbar {
+          background-color: rgba(0, 0, 0, 0.5) !important;
+          position: fixed;
+          top: 0;
+          width: 100%;
+          z-index: 1000;
+        }
+        .navbar .nav-link {
+          color: white !important;
+        }
+        .navbar .navbar-brand {
+          color: white !important;
+        }
+
+        /* Main Container Styles */
+        .main-container {
+          padding: 20px;
+          background-color: #f8f9fa;
+          min-height: 100vh;
+        }
+        .product-grid {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(280px, 1fr));
+          gap: 1.5rem;
+          padding: 1rem;
+        }
+        .product-card {
+          background: white;
+          border: 1px solid #dee2e6;
+          border-radius: 8px;
+          padding: 1rem;
+          text-align: center;
+          transition: transform 0.2s;
+        }
+        .product-card:hover {
+          transform: translateY(-5px);
+          box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .product-image {
+          width: 100%;
+          object-fit: cover;
+          border-radius: 5px;
+          margin-bottom: 1rem;
+          transition: transform 0.3s ease;
+        }
+        .product-card:hover .product-image {
+          transform: scale(1.05);
+        }
+        .search-section {
+          margin-bottom: 2rem;
+          padding: 1rem;
+          background: white;
+          border-radius: 8px;
+          box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .btn-custom {
+          padding: 0.5rem 1.5rem;
+          border-radius: 20px;
+        }
+        .filter-buttons {
+          margin-bottom: 1.5rem;
+          display: flex;
+          gap: 1rem;
+          flex-wrap: wrap;
+        }
+        .active-filter {
+          background-color: #0d6efd !important;
+          color: white !important;
+        }
+        .current-price {
+          margin: 0;
+        }
+        .offer-percentage {
+          color: #28a745;
+          font-size: 0.8em;
+          margin-left: 8px;
+          font-weight: bold;
+        }
+        .text-muted {
+          font-size: 1.2rem;
+        }
+
+        /* Button Styles for Premium Feel */
+        .btn-outline-primary {
+          border-color: white;
+          color: white;
+        }
+        .btn-outline-primary:hover {
+          background-color: white;
+          color: #800000; /* Dark red */
+        }
+        .btn-primary {
+          background-color: #800000;
+          border-color: #800000;
+        }
+        .btn-primary:hover {
+          background-color: #A52A2A;
+          border-color: #A52A2A;
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+          .hero-section {
+            height: 50vh;
+          }
+          .hero-text h1 {
+            font-size: 2rem;
+          }
+          .hero-text p {
+            font-size: 1rem;
+          }
+          .product-grid {
+            grid-template-columns: repeat(1, 1fr);
+          }
+        }
+    </style>
+  </head>
+  <body>
+    {% include "includes/navbar.html" %}
+
+    <!-- Hero Section -->
+    <div class="hero-section">
+      <img src="{% static 'images/mutton.jpg' %}" alt="Premium Mutton" class="hero-image">
+      <div class="hero-text">
+        <h1>WE SELL PREMIUM MUTTON</h1>
+        <p>FRESH FROM THE FARM</p>
+      </div>
+      <div class="scroll-indicator">
+        <i class="fas fa-chevron-down"></i>
+      </div>
+    </div>
+
+    <div class="main-container">
+      <div class="filter-buttons mb-4">
+        <button class="btn btn-primary active-filter" onclick="filterProducts('all')">
+          All Products
+        </button>
+        <button class="btn btn-outline-primary" onclick="filterProducts('today')">
+          Today's Mutton
+        </button>
+        <button class="btn btn-outline-primary" onclick="filterProducts('date')">
+          Check Available Dates
+        </button>
+      </div>
+
+      <div class="date-buttons" id="dateButtons">
+        {% for product in products %}
+        <button class="btn btn-outline-primary btn-custom date-filter" 
+                data-date="{{ product.sell_date_time|date:'Y-m-d' }}">
+          {{ product.sell_date_time|date:"Y-m-d" }}
+        </button>
+        {% endfor %}
+      </div>
+
+      <div class="product-grid" id="productGrid">
+        {% for product in products %}
+        <div class="product-card" data-date="{{ product.sell_date_time|date:'Y-m-d' }}">
+          <img src="{{ product.photo.url }}" alt="Product Image" class="product-image">
+          <h3 class="mb-2">{{ product.name }}</h3>
+          <div class="product-details">
+            <p class="mb-1"><strong>Weight:</strong> {{ product.weight }} kg</p>
+            <p class="mb-1"><strong>Description:</strong> {{ product.description }}</p>
+            <p class="mb-1"><strong>Current Price:</strong> ₹{{ product.seller.prices.first|get_attribute:1 }}</p>
+            <div class="dynamic-pricing">
+              {% with days_until_sale=product.get_days_diff|add:1 %}
+              <p class="current-price"><strong>
+                {% if days_until_sale == 1 %}Today's Price
+                {% else %}{{ days_until_sale|add:"-1" }}-Days Advance Price{% endif %}:</strong> 
+                ₹<span id="price-{{ product.id }}">
+                  {{ product.seller.prices.first|get_attribute:days_until_sale }}
+                </span>
+                {% with day1_price=product.seller.prices.first|get_attribute:1 %}
+                <span class="offer-percentage">
+                  {% if days_until_sale > 1 and day1_price and day1_price > 0 %}
+                  <strong> {{ product.seller.prices.first|get_attribute:days_until_sale|calc_offer:day1_price }}% off</strong>
+                  {% endif %}
+                </span>
+                {% endwith %}
+              </p>
+              {% endwith %}
+            </div>
+            <p class="text-muted small mb-2">
+              {% if product.sell_date_time %}
+              <strong>Available:</strong> {{ product.sell_date_time|date:"d M Y, h:i A" }}
+              {% else %}
+              <strong>Available Now</strong>
+              {% endif %}
+            </p>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-primary btn-sm">Buy Now</button>
+            <button class="btn btn-outline-secondary btn-sm">Remind Me</button>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <script>
+      function toggleDates() {
+        const dateButtons = document.getElementById('dateButtons');
+        dateButtons.style.display = dateButtons.style.display === 'flex' ? 'none' : 'flex';
+      }
+
+      function filterProducts(filterType) {
+        const today = new Date().toISOString().split('T')[0];
+        const products = document.querySelectorAll('.product-card');
+        const filterButtons = document.querySelectorAll('.filter-buttons button');
+
+        // Update button states
+        filterButtons.forEach(btn => {
+          btn.classList.remove('active-filter');
+          btn.classList.remove('btn-primary');
+          btn.classList.add('btn-outline-primary');
+          if (btn.textContent.trim().toLowerCase().includes(filterType)) {
+            btn.classList.add('active-filter', 'btn-primary');
+            btn.classList.remove('btn-outline-primary');
+          }
+        });
+
+        // Filter products
+        products.forEach(product => {
+          const productDate = product.dataset.date;
+          let shouldShow = true;
+          if (filterType === 'today') {
+            shouldShow = productDate === today;
+          } else if (filterType.startsWith('date-')) {
+            const filterDate = filterType.split('date-')[1];
+            shouldShow = productDate === filterDate;
+          } else if (filterType === 'all') {
+            shouldShow = true;
+          }
+          product.style.display = shouldShow ? 'block' : 'none';
+        });
+
+        // Toggle date buttons visibility
+        const dateButtons = document.getElementById('dateButtons');
+        dateButtons.style.display = filterType === 'date' ? 'flex' : 'none';
+      }
+
+      // Initialize date buttons
+      document.querySelectorAll('.date-filter').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const date = btn.dataset.date;
+          filterProducts(`date-${date}`);
+        });
+      });
+
+      // Initial filter
+      filterProducts('all');
+    </script>
+    {% include "includes/footer.html" %}
+  </body>
+</html>

@@ -1,0 +1,1117 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mutton Mitra - Premium Mutton Marketplace</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.ico' %}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Leaflet CSS for map integration -->
+    <link rel="stylesheet" href="{% static 'leaflet/leaflet.min.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+    <style>
+        #sellerRegisterModal .modal-dialog {
+            max-width: 800px;
+        }
+
+        #map {
+            height: 300px;
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        .loading-indicator {
+            display: none;
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .error-message {
+            display: none;
+            font-size: 0.8rem;
+            color: #dc3545;
+            margin-top: 5px;
+        }
+
+        .hero-image {
+            height: 100vh;
+            object-fit: cover;
+        }
+
+        input{
+            background-color: #828080 !important;
+        }
+        input:-webkit-autofill,
+        /* input:-webkit-autofill:hover, */
+        input:-webkit-autofill:focus {
+            background-color: #959292 !important;
+            /* or match your form background */
+            -webkit-box-shadow: 0 0 0px 1000px #860c0c inset !important;
+            /* force background */
+            /* color: #f7ebeb !important; reset text color if needed */
+            transition: background-color 5000s ease-in-out 0s;
+        }
+        
+    </style>
+</head>
+
+<body>
+
+    <!-- Preloader -->
+    <div class="preloader">
+        <div class="spinner">
+            <img src="{% static 'images/logo/logo.jpg' %}" alt="Loading">
+        </div>
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg fixed-top custom-navbar">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand logo-container" href="{% url 'home' %}">
+                <img src="{% static 'images/logo/logo.jpg' %}" alt="Mutton Mitra Logo" class="logo-img" />
+                <span class="brand-text">MuttonMitra</span>
+            </a>
+            <button class="navbar-toggler custom-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false"
+                aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNavDropdown">
+                <ul class="navbar-nav">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="loginDropdown" role="button"
+                            data-bs-toggle="dropdown" aria-expanded="false">
+                            Seller
+                        </a>
+                        <ul class="dropdown-menu custom-dropdown" aria-labelledby="loginDropdown">
+                            <li><a class="dropdown-item" href="#" data-bs-toggle="modal"
+                                    data-bs-target="#sellerLoginModal">Seller Login</a></li>
+                            <li><a class="dropdown-item" href="#" data-bs-toggle="modal"
+                                    data-bs-target="#sellerRegisterModal">Join as Seller</a></li>
+                            <li><a class="dropdown-item" href="{% url 'SellerAbout' %}">About Seller</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'about' %}">About us</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'ourPromises' %}">Our Promise</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="loginDropdown" role="button"
+                            data-bs-toggle="dropdown" aria-expanded="false">
+                            Login/Signup
+                        </a>
+                        <ul class="dropdown-menu custom-dropdown" aria-labelledby="loginDropdown">
+                            <li><a class="dropdown-item" href="#" data-bs-toggle="modal"
+                                    data-bs-target="#customerLoginModal">Login</a></li>
+                            <li><a class="dropdown-item" href="#" data-bs-toggle="modal"
+                                    data-bs-target="#customerRegisterModal">Register</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Customer Login Modal -->
+    <div class="modal fade" id="customerLoginModal" tabindex="-1" aria-labelledby="customerLoginModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content custom-modal">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="customerLoginModalLabel">Customer Login</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="customerLoginForm" method="POST" action="{% url 'customer:login' %}">
+                        {% csrf_token %}
+                        <div class="form-group mb-3">
+                            <label for="customer_phone">Phone:</label>
+                            <input type="text" class="form-control" id="customer_phone" name="phone" required>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="customer_password">Password:</label>
+                            <div class="input-group border border-2 border-danger rounded-4">
+                                 <input type="password" class="form-control" id="customer_password" name="password" required>
+                                <button type="button" class="btn text-white" id="customer_login_togglePassword" style="background-color: #FFFFFF1A; border: none; outline: none; overflow: hidden; border-top-right-radius: .7rem; border-bottom-right-radius: .7rem; ">
+                                            <i class="bi bi-eye" id="customer_login_toggleIcon"></i>
+                                </button>
+                            </div>
+                           
+                        </div>
+                        <div class="form-group text-center mb-3">
+                            <button type="submit" class="btn btn-primary w-100">Login</button>
+                        </div>
+                         <div class="text-center">
+                            <a href="{% url 'customer:forgot_password' %}">Forgot your password?</a>
+                            <p class="mt-2">Don't have an account? 
+                                <a href="#" data-bs-toggle="modal" data-bs-target="#customerRegisterModal">Register</a>
+                            </p>
+                        </div>
+                        <div id="loginError" class="alert alert-danger"></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customer Register Modal -->
+    <div class="modal fade" id="customerRegisterModal" tabindex="-1" aria-labelledby="customerRegisterModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content custom-modal">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="customerRegisterModalLabel">Customer Register</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="customerRegisterForm" method="POST" action="{% url 'customer:register' %}">
+                        {% csrf_token %}
+                        <div class="form-group mb-3">
+                            <label for="id_name">Full Name:</label>
+                            <input type="text" name="name" id="id_name" class="form-control" required>
+                            <div class="invalid-feedback" id="name-error"></div>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="cid_email">Email:</label>
+                            <input type="email" name="email" id="cid_email" class="form-control" required>
+                            <div class="invalid-feedback" id="email-error"></div>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="id_phone">Phone Number:</label>
+                            <input type="text" name="phone" id="id_phone" class="form-control" required>
+                            <div class="invalid-feedback" id="phone-error"></div>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="id_password1">Password:</label>
+                            <div class="input-group border border-2 border-danger rounded-4"  >
+                                <input type="password" name="password1" id="cid_password1" class="form-control" required>
+                                <button type="button" class="btn text-white" id="customer_register_togglePassword" style="background-color: #FFFFFF1A; border: none; outline: none; overflow: hidden; border-top-right-radius: .7rem; border-bottom-right-radius: .7rem; ">
+                                            <i class="bi bi-eye" id="customer_register_toggleIcon"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="invalid-feedback" id="password1-error"></div>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="id_password2">Confirm Password:</label>
+                            <div class="input-group border border-2 border-danger rounded-4">
+                                <input type="password" name="password2" id="cid_password2" class="form-control" required>
+                                <button type="button" class="btn text-white" id="customer_register_confirm_togglePassword" style="background-color: #FFFFFF1A; border: none; outline: none; overflow: hidden; border-top-right-radius: .7rem; border-bottom-right-radius: .7rem; ">
+                                    <i class="bi bi-eye" id="customer_register_confirm_toggleIcon"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="invalid-feedback" id="password2-error"></div>
+                        </div>
+                        <div class="form-group text-center mb-3">
+                            <button type="submit" class="btn btn-primary w-100">Register</button>
+                        </div>
+                        <div class="text-center">
+                            <p class="mt-2">Don't have an account? 
+                                <a href="#" data-bs-toggle="modal" data-bs-target="#customerLoginModal">Login</a>
+                            </p>
+                        </div>
+                        <div id="registerError" class="alert alert-danger d-none"></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Seller Login Modal -->
+    <div class="modal fade" id="sellerLoginModal" tabindex="-1" aria-labelledby="sellerLoginModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content custom-modal">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="sellerLoginModalLabel">Seller Login</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="sellerLoginForm" method="POST" action="{% url 'seller:seller_login' %}">
+                        {% csrf_token %}
+                        {% if messages %}
+                        <div class="alert alert-danger">
+                            {% for message in messages %}
+                            <p>{{ message }}</p>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        <div class="form-group mb-3 ">
+                            <label for="seller_username">Username:</label>
+                            <input type="text" class="form-control" id="seller_username" name="username" required>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="seller_password">Password:</label>
+                            <div class="input-group border border-2 border-danger rounded-4"> <!-- changed 'border-red' to 'border-danger' -->
+                                <input type="password" class="form-control rounded-0" id="seller_password" name="password" required>
+                                <button type="button" class="btn text-white" id="seller_login_togglePassword" style="background-color: #FFFFFF1A; border: none; outline: none; overflow: hidden; border-top-right-radius: .7rem; border-bottom-right-radius: .7rem; ">
+                                    <i class="bi bi-eye" id="seller_login_toggleIcon"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="form-group text-center mb-3">
+                            <button type="submit" class="btn btn-primary w-100">Login</button>
+                        </div>
+                        <div class="text-center">
+                            <a href="{% url 'seller:forgot_password' %}">Forgot your password?</a>
+                            <p class="mt-2">Don't have an account? 
+                                <a href="#" data-bs-toggle="modal" data-bs-target="#sellerRegisterModal">Register</a>
+                            </p>
+                        </div>
+                        <div id="sellerLoginError" class="alert alert-danger"></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Seller Register Modal -->
+    <div class="modal fade" id="sellerRegisterModal" tabindex="-1" aria-labelledby="sellerRegisterModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content custom-modal">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="sellerRegisterModalLabel">Seller Registration</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="sellerRegisterForm" method="POST" action="{% url 'seller:seller_register' %}"
+                        enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="form-group mb-3">
+                            <label for="id_username">Username:</label>
+                            <input type="text" name="username" id="id_username" class="form-control" required>
+                            <div class="invalid-feedback" id="username-error"></div>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="id_first_name">First Name:</label>
+                            <input type="text" name="first_name" id="id_first_name" class="form-control" required>
+                            <div class="invalid-feedback" id="first_name-error"></div>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="id_last_name">Last Name:</label>
+                            <input type="text" name="last_name" id="id_last_name" class="form-control" required>
+                            <div class="invalid-feedback" id="last_name-error"></div>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="id_business_name">Business Name:</label>
+                            <input type="text" name="business_name" id="id_business_name" class="form-control" required>
+                            <div class="invalid-feedback" id="business_name-error"></div>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="id_phone_number">Phone Number:</label>
+                            <input type="text" name="phone_number" id="id_phone_number" class="form-control" required>
+                            <div class="invalid-feedback" id="phone_number-error"></div>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="id_email">Email:</label>
+                            <input type="email" name="email" id="id_email" class="form-control" required>
+                            <div class="invalid-feedback" id="email-error"></div>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="id_aadhar_number">Aadhar Number:</label>
+                            <input type="text" name="aadhar_number" id="id_aadhar_number" class="form-control" required>
+                            <div class="invalid-feedback" id="aadhar_number-error"></div>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="id_profile_photo">Profile Photo:</label>
+                            <input type="file" name="profile_photo" id="id_profile_photo" class="form-control">
+                            <div class="invalid-feedback" id="profile_photo-error"></div>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="id_postal_code">Postal Code:</label>
+                            <input type="text" name="postal_code" id="id_postal_code" class="form-control" required>
+                            <div id="postalLoading" class="loading-indicator">Fetching address...</div>
+                            <div id="postalError" class="error-message" style="display: none;">Could not find address
+                                for this PIN code. Please enter manually.</div>
+                            <div class="invalid-feedback" id="postal_code-error"></div>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="id_street_address">Street Address:</label>
+                            <input type="text" name="street_address" id="id_street_address" class="form-control"
+                                required>
+                            <div class="invalid-feedback" id="street_address-error"></div>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="id_city">City:</label>
+                            <input type="text" name="city" id="id_city" class="form-control" required>
+                            <div class="invalid-feedback" id="city-error"></div>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="id_state">State:</label>
+                            <input type="text" name="state" id="id_state" class="form-control" required>
+                            <div class="invalid-feedback" id="state-error"></div>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="id_country">Country:</label>
+                            <input type="text" name="country" id="id_country" class="form-control" required>
+                            <div class="invalid-feedback" id="country-error"></div>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="id_latitude">Latitude:</label>
+                            <input type="text" name="latitude" id="id_latitude" class="form-control" required>
+                            <div class="invalid-feedback" id="latitude-error"></div>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="id_longitude">Longitude:</label>
+                            <input type="text" name="longitude" id="id_longitude" class="form-control" required>
+                            <div class="invalid-feedback" id="longitude-error"></div>
+                        </div>
+                        <div id="map"></div>
+                        <p class="mt-2">Selected Location: <span id="selectedLocation">Click or drag to select</span>
+                        </p>
+                        <input type="hidden" id="mapLatitude" name="latitude">
+                        <input type="hidden" id="mapLongitude" name="longitude">
+                        <div class="form-group mb-3">
+                            <label for="id_password1">Password:</label>
+                            <div class="input-group border border-2 border-danger rounded-4">
+                                <input type="password" name="password1" id="seller_register_id_password1" class="form-control" required>
+                                <button type="button" class="btn text-white" id="seller_register_togglePassword" style="background-color: #FFFFFF1A; border: none; outline: none; overflow: hidden; border-top-right-radius: .7rem; border-bottom-right-radius: .7rem; ">
+                                        <i class="bi bi-eye" id="seller_register_toggleIcon"></i>
+                                </button>
+                            </div>
+                            <div class="invalid-feedback" id="password1-error"></div>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label for="id_password2">Confirm Password:</label>
+                            <div class="input-group border border-2 border-danger rounded-4">
+                                <input type="password" name="password2" id="id_password2" class="form-control" required>
+                                <button type="button" class="btn text-white" id="seller_register_confirm_togglePassword" style="background-color: #FFFFFF1A; border: none; outline: none; overflow: hidden; border-top-right-radius: .7rem; border-bottom-right-radius: .7rem; ">
+                                            <i class="bi bi-eye" id="seller_register_confirm_toggleIcon"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="invalid-feedback" id="password2-error"></div>
+                        </div>
+                        <div class="form-group text-center mb-3">
+                            <button type="submit" class="btn btn-primary w-100">Register</button>
+                        </div>
+                        <div class="text-center">
+                            <p class="mt-2">If you have an account? 
+                                <a href="#" data-bs-toggle="modal" data-bs-target="#sellerLoginModal">Login</a>
+                            </p>
+                        </div>
+                        <div id="sellerRegisterError" class="alert alert-danger d-none"></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero Section with Auto-Sliding Carousel -->
+    <div class="hero-section">
+        <div id="muttonCarousel" class="carousel slide" data-bs-ride="carousel">
+            <div class="carousel-inner">
+                <div class="carousel-item active">
+                    <video class="d-block w-100 hero-image" autoplay muted loop playsinline>
+                        <source src="{% static 'customer/images/_adpp_is.mp4' %}" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                    <div class="carousel-caption d-none d-md-block">
+                        <h5>See the Process</h5>
+                        <p>Premium processing and hygiene guaranteed.</p>
+                    </div>
+                </div>
+                <div class="carousel-item ">
+                    <img src="{% static 'customer/images/mutton.jpg' %}" class="d-block w-100 hero-image"
+                        alt="Premium Mutton 1">
+                    <div class="carousel-caption d-none d-md-block">
+                        <h5>Fresh Mutton Cuts</h5>
+                        <p>Experience the finest quality mutton.</p>
+                    </div>
+                </div>
+
+
+            </div>
+
+            <button class="carousel-control-prev" type="button" data-bs-target="#muttonCarousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Previous</span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#muttonCarousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Next</span>
+            </button>
+
+            <div class="carousel-indicators">
+                <button type="button" data-bs-target="#muttonCarousel" data-bs-slide-to="0" class="active"
+                    aria-current="true" aria-label="Slide 1"></button>
+                <button type="button" data-bs-target="#muttonCarousel" data-bs-slide-to="1"
+                    aria-label="Slide 2"></button>
+                <!-- <button type="button" data-bs-target="#muttonCarousel" data-bs-slide-to="2" aria-label="Slide 3"></button> -->
+            </div>
+        </div>
+
+        <div class="hero-text">
+            <h1>PREMIUM MUTTON MARKETPLACE</h1>
+            <p>FRESH • ORGANIC • TRUSTED</p>
+        </div>
+        <div class="scroll-indicator">
+            <i class="fas fa-chevron-down"></i>
+        </div>
+    </div>
+
+
+    <!-- Our Products Section with Cool Animation -->
+    <div class="main-container">
+        <div class="products-section">
+            <h2 class="section-title">Our Products</h2>
+            <div class="product-row">
+                {% for product in products %}
+                <div class="product-card">
+                    <img src="{{ product.photo.url }}" alt="{{ product.name }}" class="product-image">
+                    <h3 class="mb-2">{{ product.name }}</h3>
+                    <div class="product-details">
+                        <p class="mb-1"><strong>Weight:</strong> {{ product.weight }} kg</p>
+                        <p class="mb-1"><strong>Description:</strong> {{ product.description }}</p>
+                    </div>
+                    <button class="btn btn-primary btn-sm" data-bs-toggle="modal"
+                        data-bs-target="#customerLoginModal">Explore</button>
+                </div>
+                {% endfor %}
+                {% for product in products %}
+                <div class="product-card">
+                    <img src="{{ product.photo.url }}" alt="{{ product.name }}" class="product-image">
+                    <h3 class="mb-2">{{ product.name }}</h3>
+                    <div class="product-details">
+                        <p class="mb-1"><strong>Weight:</strong> {{ product.weight }} kg</p>
+                        <p class="mb-1"><strong>Description:</strong> {{ product.description }}</p>
+                    </div>
+                    <button class="btn btn-primary btn-sm" data-bs-toggle="modal"
+                        data-bs-target="#customerLoginModal">Explore</button>
+                </div>
+                {% endfor %}
+                <div class="particle-background"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <!-- <footer class="footer ">
+        <div class="container py-5">
+            <div class="row">
+                <div class="col-md-4 mb-4 p-2">
+                    <h5>Mutton Mitra</h5>
+                    <p class="text-left">Your trusted partner in delivering the finest quality mutton, sourced directly
+                        from organic farms.</p>
+                </div>
+                <div class="col-md-4 mb-4 p-2">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="{% url 'about' %}" class="footer-link">About Us</a></li>
+                        <li><a href="#" class="footer-link" data-bs-toggle="modal"
+                                data-bs-target="#customerLoginModal">Our Products</a></li>
+                        <li><a href="#" class="footer-link">Our Promise</a></li>
+                        <li><a href="#" class="footer-link">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5>For Seller</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="footer-link" data-bs-toggle="modal"
+                                data-bs-target="#sellerLoginModal">Seller Login</a></li>
+                        <li><a href="{% url 'seller:seller_register' %}" class="footer-link">Join as Seller</a></li>
+                        <li><a href="#" class="footer-link">About Seller</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5>Follow Us</h5>
+                    <div class="social-icons">
+                        <a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-12 text-center">
+                    <p class="mb-0">© 2025 Mutton Mitra. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer> -->
+
+    <footer class="footer text-light pt-5">
+    <div class="container">
+        <div class="row gy-4 ">
+            <!-- Brand Info -->
+            <div class="col-md-3">
+                <h5 class="text-uppercase mb-3">Mutton Mitra</h5>
+                <p>Your trusted partner in delivering the finest quality mutton, sourced directly from organic farms.</p>
+            </div>
+
+            <!-- Quick Links -->
+            <div class="col-md-3">
+                <h5 class="text-uppercase mb-3">Quick Links</h5>
+                <ul class="list-unstyled">
+                    <li><a href="{% url 'about' %}" class="text-decoration-none text-light">About Us</a></li>
+                    <li><a href="#" data-bs-toggle="modal" data-bs-target="#customerLoginModal" class="text-decoration-none text-light">Our Products</a></li>
+                    <li><a href="#" class="text-decoration-none text-light">Our Promise</a></li>
+                    <li><a href="#" class="text-decoration-none text-light">Contact Us</a></li>
+                </ul>
+            </div>
+
+            <!-- Seller Links -->
+            <div class="col-md-3">
+                <h5 class="text-uppercase mb-3">For Sellers</h5>
+                <ul class="list-unstyled">
+                    <li><a href="#" data-bs-toggle="modal" data-bs-target="#sellerLoginModal" class="text-decoration-none text-light">Seller Login</a></li>
+                    <li><a href="#" data-bs-toggle="modal" data-bs-target="#sellerRegisterModal" class="text-decoration-none text-light">Join as Seller</a></li>
+                    <li><a href="#" class="text-decoration-none text-light">About Seller</a></li>
+                </ul>
+            </div>
+
+            <!-- Social Media -->
+            <div class="col-md-3">
+                <h5 class="text-uppercase mb-3">Follow Us</h5>
+                <div class="d-flex gap-3">
+                    <a href="#" class="text-light fs-5"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="text-light fs-5"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="text-light fs-5"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="text-light fs-5"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Bottom -->
+        <div class="row mt-4">
+            <div class="col text-center">
+                <hr class="bg-light">
+                <p class="mb-0 small">© 2025 Mutton Mitra. All rights reserved.</p>
+            </div>
+        </div>
+    </div>
+</footer>
+
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- Leaflet JS for map integration -->
+    <script src="{% static 'leaflet/leaflet.min.js' %}"></script>
+
+
+    <script>
+        $(document).ready(function () {
+            // Customer Login Handler
+            $('#customerLoginModal').on('shown.bs.modal', function () {
+                $('#customerLoginForm').on('submit', function (e) {
+                    e.preventDefault();
+                    var formData = $(this).serialize();
+                    var csrfToken = $('input[name="csrfmiddlewaretoken"]').val();
+                    $.ajax({
+                        url: '{% url "customer:login" %}',
+                        type: 'POST',
+                        data: formData,
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                        beforeSend: function (xhr) {
+                            xhr.setRequestHeader('X-CSRFToken', csrfToken);
+                        },
+                        complete: function (xhr, status) {
+                            var response = xhr.responseJSON;
+                            if (response) {
+                                if (response.success) {
+                                    window.location.href = response.redirect;
+                                } else {
+                                    $('#loginError').text(response.message);
+                                    $('#loginError').css('display', 'block !important');
+                                    document.getElementById('loginError').style.display = 'block';
+                                }
+                            } else {
+                                $('#loginError').text('An error occurred. Please try again.');
+                                $('#loginError').css('display', 'block !important');
+                                document.getElementById('loginError').style.display = 'block';
+                            }
+                        },
+                        error: function (xhr, status, error) {
+                            $('#loginError').text('An error occurred. Please try again.');
+                            $('#loginError').css('display', 'block !important');
+                            document.getElementById('loginError').style.display = 'block';
+                        }
+                    });
+                });
+            });
+
+            // Customer Register Handler
+            $('#customerRegisterModal').on('shown.bs.modal', function () {
+                $('#customerRegisterForm').on('submit', function (e) {
+                    e.preventDefault();
+                    $('.invalid-feedback').text('');
+                    $('#registerError').addClass('d-none').text('');
+                    $.ajax({
+                        url: $(this).attr('action'),
+                        type: 'POST',
+                        data: $(this).serialize(),
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                        success: function (response) {
+                            if (response.success) {
+                                $('#registerError').removeClass('alert-danger').addClass('alert-success').text(response.message).removeClass('d-none');
+                                setTimeout(function () {
+                                    window.location.href = response.redirect;
+                                }, 1000);
+                            } else {
+                                if (response.errors) {
+                                    let errors = JSON.parse(response.errors);
+                                    for (let field in errors) {
+                                        $(`#${field}-error`).text(errors[field][0].message).addClass('d-block');
+                                        $(`#id_${field}`).addClass('is-invalid');
+                                    }
+                                } else {
+                                    $('#registerError').text(response.message).removeClass('d-none');
+                                }
+                            }
+                        },
+                        error: function () {
+                            $('#registerError').text('An error occurred. Please try again.').removeClass('d-none');
+                        }
+                    });
+                });
+            });
+
+            // Seller Register Handler
+            $('#sellerRegisterModal').on('shown.bs.modal', function () {
+                $('#sellerRegisterForm').on('submit', function (e) {
+                    e.preventDefault();
+                    $('.invalid-feedback').text('');
+                    $('#sellerRegisterError').addClass('d-none').text('');
+                    let formData = new FormData(this);
+                    let csrfToken = $('input[name="csrfmiddlewaretoken"]').val();
+                    $.ajax({
+                        url: $(this).attr('action'),
+                        type: 'POST',
+                        data: formData,
+                        processData: false,
+                        contentType: false,
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'X-CSRFToken': csrfToken
+                        },
+                        success: function (response) {
+                            if (response.success) {
+                                $('#sellerRegisterError').removeClass('alert-danger').addClass('alert-success').text(response.message).removeClass('d-none');
+                                setTimeout(function () {
+                                    window.location.href = response.redirect;
+                                }, 1000);
+                            } else {
+                                if (response.errors) {
+                                    let errors = JSON.parse(response.errors);
+                                    for (let field in errors) {
+                                        $(`#${field}-error`).text(errors[field][0].message).addClass('d-block');
+                                        $(`#id_${field}`).addClass('is-invalid');
+                                    }
+                                } else {
+                                    $('#sellerRegisterError').text(response.message).removeClass('d-none');
+                                }
+                            }
+                        },
+                        error: function (xhr, status, error) {
+                            $('#sellerRegisterError').text('An error occurred: ' + xhr.responseText).removeClass('d-none');
+                        }
+                    });
+                });
+            });
+
+            // Seller Login Handler
+            $('#sellerLoginModal').on('shown.bs.modal', function () {
+                $('#sellerLoginForm').on('submit', function (e) {
+                    e.preventDefault();
+                    var formData = $(this).serialize();
+                    var csrfToken = $('input[name="csrfmiddlewaretoken"]').val();
+                    $.ajax({
+                        url: '{% url "seller:seller_login" %}',
+                        type: 'POST',
+                        data: formData,
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                        beforeSend: function (xhr) {
+                            xhr.setRequestHeader('X-CSRFToken', csrfToken);
+                        },
+                        complete: function (xhr, status) {
+                            var response = xhr.responseJSON;
+                            if (response) {
+                                if (response.success) {
+                                    window.location.href = response.redirect;
+                                } else {
+                                    $('#sellerLoginError').text(response.message);
+                                    $('#sellerLoginError').css('display', 'block !important');
+                                    document.getElementById('sellerLoginError').style.display = 'block';
+                                }
+                            } else {
+                                $('#sellerLoginError').text('An error occurred. Please try again.');
+                                $('#sellerLoginError').css('display', 'block !important');
+                                document.getElementById('sellerLoginError').style.display = 'block';
+                            }
+                        },
+                        error: function (xhr, status, error) {
+                            $('#sellerLoginError').text('An error occurred. Please try again.');
+                            $('#sellerLoginError').css('display', 'block !important');
+                            document.getElementById('sellerLoginError').style.display = 'block';
+                        }
+                    });
+                });
+            });
+        });
+
+        // Preloader
+        window.addEventListener('load', () => {
+            document.querySelector('.preloader').style.display = 'none';
+        });
+
+        // Navbar Scroll Effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.querySelector('.custom-navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Particle Effect for Products Section
+        class Particle {
+            constructor() {
+                this.x = Math.random() * window.innerWidth;
+                this.y = Math.random() * window.innerHeight;
+                this.size = Math.random() * 3 + 1;
+                this.speedX = Math.random() * 0.5 - 0.25;
+                this.speedY = Math.random() * 0.5 - 0.25;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x < 0 || this.x > window.innerWidth) this.speedX = -this.speedX;
+                if (this.y < 0 || this.y > window.innerHeight) this.speedY = -this.speedY;
+            }
+            draw(ctx) {
+                ctx.fillStyle = 'rgba(255, 215, 0, 0.7)';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.className = 'particle-canvas';
+        document.querySelector('.main-container').appendChild(canvas);
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const particlesArray = [];
+        const numberOfParticles = 10;
+
+        for (let i = 0; i < numberOfParticles; i++) {
+            particlesArray.push(new Particle());
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+                particlesArray[i].draw(ctx);
+            }
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+    <!-- Seller Register JS -->
+    <script>
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        // Initialize map
+        function initMap() {
+            const defaultLocation = { lat: 20.5937, lng: 78.9629 };
+            window.mapInstance = L.map('map').setView([defaultLocation.lat, defaultLocation.lng], 5);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            }).addTo(window.mapInstance);
+
+            delete L.Icon.Default.prototype._getIconUrl;
+            L.Icon.Default.mergeOptions({
+                iconRetinaUrl: '/static/leaflet/images/marker-icon-2x.png',
+                iconUrl: '/static/leaflet/images/marker-icon.png',
+                shadowUrl: '/static/leaflet/images/marker-shadow.png'
+            });
+
+            window.markerInstance = L.marker([defaultLocation.lat, defaultLocation.lng], { draggable: true }).addTo(window.mapInstance);
+
+            setTimeout(() => {
+                window.mapInstance.invalidateSize();
+            }, 100);
+
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        const userLocation = { lat: position.coords.latitude, lng: position.coords.longitude };
+                        window.mapInstance.setView([userLocation.lat, userLocation.lng], 12);
+                        window.markerInstance.setLatLng([userLocation.lat, userLocation.lng]);
+                        updateLocationDisplay(userLocation);
+                    },
+                    () => {
+                        updateLocationDisplay(defaultLocation);
+                    }
+                );
+            } else {
+                updateLocationDisplay(defaultLocation);
+            }
+
+            window.mapInstance.on('click', (event) => {
+                const location = { lat: event.latlng.lat, lng: event.latlng.lng };
+                window.markerInstance.setLatLng([location.lat, location.lng]);
+                updateLocationDisplay(location);
+            });
+
+            window.markerInstance.on('dragend', () => {
+                const location = { lat: window.markerInstance.getLatLng().lat, lng: window.markerInstance.getLatLng().lng };
+                updateLocationDisplay(location);
+            });
+        }
+
+        // Update location display and form fields
+        function updateLocationDisplay(location) {
+            const selectedLocationElement = document.getElementById('selectedLocation');
+            const mapLatitudeElement = document.getElementById('mapLatitude');
+            const mapLongitudeElement = document.getElementById('mapLongitude');
+            const latitudeInput = document.getElementById('id_latitude');
+            const longitudeInput = document.getElementById('id_longitude');
+
+            if (selectedLocationElement) {
+                selectedLocationElement.textContent = `Lat: ${location.lat.toFixed(4)}, Lng: ${location.lng.toFixed(4)}`;
+            }
+            if (mapLatitudeElement) mapLatitudeElement.value = location.lat;
+            if (mapLongitudeElement) mapLongitudeElement.value = location.lng;
+            if (latitudeInput) latitudeInput.value = location.lat;
+            if (longitudeInput) longitudeInput.value = location.lng;
+        }
+
+        // Fetch address from postal code
+        async function fetchAddressFromPostalCode(postalCode) {
+            const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(postalCode)}&format=json&addressdetails=1&countrycodes=IN&limit=1`;
+            try {
+                const loadingIndicator = document.getElementById('postalLoading');
+                const errorMessage = document.getElementById('postalError');
+                loadingIndicator.style.display = 'block';
+                errorMessage.style.display = 'none';
+                const response = await fetch(url);
+                const data = await response.json();
+                loadingIndicator.style.display = 'none';
+
+                if (data.length > 0 && data[0].address) {
+                    const address = data[0].address;
+                    return {
+                        street: address.road || address.street || address.neighbourhood || '',
+                        city: address.city || address.town || address.village || address.county || '',
+                        state: address.state || '',
+                        country: address.country || '',
+                        postalCode: address.postcode || postalCode,
+                        latitude: data[0].lat,
+                        longitude: data[0].lon
+                    };
+                }
+                return null;
+            } catch (error) {
+                console.error('Error fetching address:', error);
+                document.getElementById('postalLoading').style.display = 'none';
+                document.getElementById('postalError').style.display = 'block';
+                return null;
+            }
+        }
+
+        // Debounce function
+        function debounce(func, wait) {
+            let timeout;
+            return function (...args) {
+                clearTimeout(timeout);
+                timeout = setTimeout(() => func.apply(this, args), wait);
+            };
+        }
+
+        // Attach map and postal code listeners
+        function attachMapListener() {
+            if (typeof L === 'undefined') {
+                console.error('Leaflet library (L) is not defined');
+                return;
+            }
+
+            const mapElement = document.getElementById('map');
+            if (!mapElement) {
+                console.error('Map element not found in the DOM');
+                return;
+            }
+
+            initMap();
+
+            const postalCodeInput = document.getElementById('id_postal_code');
+            const streetAddressInput = document.getElementById('id_street_address');
+            const cityInput = document.getElementById('id_city');
+            const stateInput = document.getElementById('id_state');
+            const countryInput = document.getElementById('id_country');
+            const latitudeInput = document.getElementById('id_latitude');
+            const longitudeInput = document.getElementById('id_longitude');
+            const loadingIndicator = document.getElementById('postalLoading');
+            const errorMessage = document.getElementById('postalError');
+
+            if (postalCodeInput && streetAddressInput && cityInput && stateInput && countryInput && latitudeInput && longitudeInput && loadingIndicator && errorMessage) {
+                const debouncedFetchAddress = debounce(async (postalCode) => {
+                    if (postalCode.length === 6) {
+                        const address = await fetchAddressFromPostalCode(postalCode);
+                        if (address) {
+                            streetAddressInput.value = address.street || '';
+                            cityInput.value = address.city || '';
+                            stateInput.value = address.state || '';
+                            countryInput.value = address.country || '';
+                            latitudeInput.value = address.latitude || '';
+                            longitudeInput.value = address.longitude || '';
+                            errorMessage.style.display = 'none';
+                            if (address.latitude && address.longitude) {
+                                window.mapInstance.setView([address.latitude, address.longitude], 12);
+                                window.markerInstance.setLatLng([address.latitude, address.longitude]);
+                                updateLocationDisplay({ lat: address.latitude, lng: address.longitude });
+                            }
+                        } else {
+                            streetAddressInput.value = '';
+                            cityInput.value = '';
+                            stateInput.value = '';
+                            countryInput.value = '';
+                            latitudeInput.value = '';
+                            longitudeInput.value = '';
+                            errorMessage.style.display = 'block';
+                        }
+                    } else {
+                        errorMessage.style.display = 'none';
+                    }
+                }, 500);
+
+                postalCodeInput.addEventListener('input', (e) => {
+                    debouncedFetchAddress(e.target.value);
+                });
+
+                [streetAddressInput, cityInput, stateInput, countryInput].forEach(input => {
+                    input.addEventListener('focus', () => {
+                        errorMessage.style.display = 'none';
+                    });
+                });
+            }
+        }
+
+        // Initialize when modal is shown
+        document.addEventListener('DOMContentLoaded', function () {
+            const sellerRegisterModal = document.getElementById('sellerRegisterModal');
+            sellerRegisterModal.addEventListener('shown.bs.modal', function () {
+                attachMapListener();
+            });
+        });
+
+        
+        const seller_login_togglePassword = document.getElementById('seller_login_togglePassword');
+        const seller_login_passwordField = document.getElementById('seller_password');
+        const seller_login_toggleIcon = document.getElementById('seller_login_toggleIcon');
+
+        seller_login_togglePassword.addEventListener('click', function () {
+            const type = seller_login_passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
+            seller_login_passwordField.setAttribute('type', type);
+
+            // Toggle icon class
+            seller_login_toggleIcon.classList.toggle('bi-eye');
+            seller_login_toggleIcon.classList.toggle('bi-eye-slash');
+        });
+        const seller_register_togglePassword = document.getElementById('seller_register_togglePassword');
+        const seller_register_passwordField = document.getElementById('seller_register_id_password1');
+        const seller_register_toggleIcon = document.getElementById('seller_register_toggleIcon');
+
+        seller_register_togglePassword.addEventListener('click', function () {
+            const type = seller_register_passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
+            seller_register_passwordField.setAttribute('type', type);
+
+            // Toggle icon class
+            seller_register_toggleIcon.classList.toggle('bi-eye');
+            seller_register_toggleIcon.classList.toggle('bi-eye-slash');
+        });
+         const seller_register_confirm_togglePassword = document.getElementById('seller_register_confirm_togglePassword');
+        const seller_register_confirm_passwordField = document.getElementById('id_password2');
+        const seller_register_confirm_toggleIcon = document.getElementById('seller_register_confirm_toggleIcon');
+
+        seller_register_confirm_togglePassword.addEventListener('click', function () {
+            const type = seller_register_confirm_passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
+            seller_register_confirm_passwordField.setAttribute('type', type);
+
+            // Toggle icon class
+            seller_register_confirm_toggleIcon.classList.toggle('bi-eye');
+            seller_register_confirm_toggleIcon.classList.toggle('bi-eye-slash');
+        });
+
+        const customer_register_togglePassword = document.getElementById('customer_register_togglePassword');
+        const customer_register_passwordField = document.getElementById('cid_password1');
+        const customer_register_toggleIcon = document.getElementById('customer_register_toggleIcon');
+
+        customer_register_togglePassword.addEventListener('click', function () {
+            const type = customer_register_passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
+            customer_register_passwordField.setAttribute('type', type);
+
+            // Toggle icon class
+            customer_register_toggleIcon.classList.toggle('bi-eye');
+            customer_register_toggleIcon.classList.toggle('bi-eye-slash');
+        });
+
+        const customer_register_confirm_togglePassword = document.getElementById('customer_register_confirm_togglePassword');
+        const customer_register_confirm_passwordField = document.getElementById('cid_password2');
+        const customer_register_confirm_toggleIcon = document.getElementById('customer_register_confirm_toggleIcon');
+
+        customer_register_confirm_togglePassword.addEventListener('click', function () {
+            const type = customer_register_confirm_passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
+            customer_register_confirm_passwordField.setAttribute('type', type);
+
+            // Toggle icon class
+            customer_register_confirm_toggleIcon.classList.toggle('bi-eye');
+            customer_register_confirm_toggleIcon.classList.toggle('bi-eye-slash');
+        });
+
+        const customer_login_togglePassword = document.getElementById('customer_login_togglePassword');
+        const customer_login_passwordField = document.getElementById('customer_password');
+        const customer_login_toggleIcon = document.getElementById('customer_login_toggleIcon');
+
+        customer_login_togglePassword.addEventListener('click', function () {
+            const type = customer_login_passwordField.getAttribute('type') === 'password' ? 'text' : 'password';
+            customer_login_passwordField.setAttribute('type', type);
+
+            // Toggle icon class
+            customer_login_toggleIcon.classList.toggle('bi-eye');
+            customer_login_toggleIcon.classList.toggle('bi-eye-slash');
+        });
+
+    </script>
+
+</body>
+
+</html>

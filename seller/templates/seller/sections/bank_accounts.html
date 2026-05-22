@@ -1,0 +1,53 @@
+<style>
+    .btn-update {
+        background-color: #ee4e34;
+        color: white;
+        border-radius: 5px;
+        padding: 10px 20px;
+        text-decoration: none;
+    }
+    .btn-update:hover {
+        background-color: #d43f00;
+        color: black
+    }
+</style>
+
+<div class="d-flex justify-content-between py-2">
+    <h2 style="color: #ee4e34;">Bank Accounts</h2>
+    <a href="{% url 'seller:manage_bank_accounts' %}" class="btn btn-update">
+      <i class="bi bi-pencil-square "></i> Manage Bank Account
+    </a>
+</div>
+{% if bank_accounts %}
+    <table>
+        <thead >
+            <tr>
+                <th style="color: #ee4e34;">Bank Name</th>
+                <th style="color: #ee4e34;">Account Number</th>
+                <th style="color: #ee4e34;">IFSC Code</th>
+                <th style="color: #ee4e34;">Status</th>
+                <th style="color: #ee4e34;">Primary</th>
+                
+            </tr>
+        </thead>
+        <tbody>
+            {% for account in bank_accounts %}
+                <tr>
+                    <td>{{ account.bank_name }}</td>
+                    <td>{{ account.mask_account_number }}</td>
+                    <td>{{ account.ifsc_code }}</td>
+                    <td>{{ account.get_status_display }} </td>
+                    <td>{{ account.is_primary|yesno:"Yes,No" }}</td>
+                    
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p>No bank accounts added yet.</p>
+{% endif %}
+
+
+
+  
+  

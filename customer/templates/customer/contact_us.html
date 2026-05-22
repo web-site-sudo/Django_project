@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Bulk Orders - Mutton Mitra</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #800000;
+            margin: 0;
+            font-family: Arial, sans-serif;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1140px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-white h1,p{
+            color: #ee4e34;
+            font-weight: bold;
+        }
+
+        .section-heading {
+            margin-bottom: 1rem;
+            font-size: 2rem;
+        }
+
+        .lead {
+            font-size: 1.1rem;
+        }
+        .card{
+          height: 580px !important;
+          background-color: #fcedda!important;
+        }
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            justify-content: center;
+        }
+
+        .col {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .box {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        form .form-group {
+            margin-bottom: 1rem;
+        }
+
+        form label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #ee4e34;
+        }
+
+        form input,
+        form textarea {
+            width: 100%;
+            padding: 0.6rem;
+            border-radius: 4px;
+            border: 1px solid #f1dada;
+            font-size: 1rem;
+            background-color: #fff6eb;
+            color: #ee4e34;
+          }
+          form input:focus,
+          form textarea:focus {
+            border-color: #dc3545;
+            outline: none;
+        }
+        .btn {
+            background-color: #dc3545 !important;
+            color: white !important;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            font-size: 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn:hover {
+            background-color: #a7282e;
+            color: black!important;
+        }
+
+        .info-section h4,
+        .info-section h6 {
+            margin: 0.5rem 0;
+        }
+
+        .info-section a {
+            color: #333;
+            text-decoration: none;
+        }
+
+        .info-section a:hover {
+            text-decoration: underline;
+        }
+
+        .info-section ul {
+            list-style: none;
+            padding-left: 1.2rem;
+        }
+        .card-title {
+            color: #dc3545 !important;
+        }
+        .social-icons a {
+            margin-right: 1rem;
+            font-size: 1.5rem;
+            color: #dc3545;
+        }
+
+        .social-icons a:hover {
+            color: #a7282e;
+        }
+
+        hr {
+            margin: 1.5rem 0;
+            border: none;
+            height: 1px;
+            background-color: #ddd;
+        }
+
+        /* Custom icons styling (replacing Bootstrap Icons) */
+        .bi-geo-alt-fill::before {
+            content: "📍";
+            margin-right: 0.5rem;
+        }
+
+        .bi-envelope-fill::before {
+            content: "✉️";
+            margin-right: 0.5rem;
+        }
+
+        .bi-telephone-fill::before {
+            content: "📞";
+            margin-right: 0.5rem;
+        }
+
+        .bi-clock-fill::before {
+            content: "🕒";
+            margin-right: 0.5rem;
+        }
+
+        /* .bi-facebook::before {
+            content: "📘";
+            margin-right: 0.5rem;
+        }
+
+        .bi-instagram::before {
+            content: "📷";
+            margin-right: 0.5rem;
+        }
+
+        .bi-twitter-x::before {
+            content: "🐦";
+            margin-right: 0.5rem;
+        } */
+    </style>
+</head>
+<body>
+{% include 'customer/nav_secondary.html' %}
+
+<div class="container">
+    <div class="text-center text-white">
+        <h1 class="section-heading">Contact Us</h1>
+        <p class="lead">We'd love to hear from you! Please fill out the form below or reach us directly.</p>
+    </div>
+
+    <div class="row">
+        <!-- Contact Form -->
+        <div class="col">
+            <div class="box card">
+                <form action="{% url 'customer:contact_us' %}" method="post">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label for="name">Full Name</label>
+                        <input type="text" id="name" name="name" placeholder="Your Name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" name="email" placeholder="your@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="subject">Subject</label>
+                        <input type="text" id="subject" name="subject" placeholder="Message Subject" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="message">Message</label>
+                        <textarea id="message" name="message" rows="5" placeholder="Write your message here..." required></textarea>
+                    </div>
+                    <div class="form-group text-end">
+                        <button type="submit" class="btn">Send Message</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Contact Info -->
+        <div class="col">
+            <div class="box info-section card">
+                <h4 class="text-danger">Get in Touch</h4>
+
+
+                <hr>
+
+
+                <div class="mb-3">
+                    <i class="bi bi-geo-alt-fill"></i> <strong class="card-title">Address:</strong><br>
+                    123 Mutton Street, Meat City, India
+                </div>
+                <div class="mb-3">
+                    <i class="bi bi-envelope-fill"></i> <strong class="card-title">Email:</strong><br>
+                    <a href="mailto:support@muttonmitra.com">support@muttonmitra.com</a>
+                </div>
+                <div class="mb-3">
+                    <i class="bi bi-telephone-fill"></i> <strong class="card-title">Phone:</strong><br>
+                    +91 98765 43210
+                </div>
+
+                <hr>
+
+                <h6 class="card-title">Business Hours</h6>
+                <ul>
+                    <li><i class="bi bi-clock-fill"></i> Mon–Sat: 9:00 AM – 8:00 PM</li>
+                    <li><i class="bi bi-clock-fill"></i> Sun: Closed</li>
+                </ul>
+
+                <hr>
+
+                <h6 class="card-title">Follow Us</h6>
+                <div class="social-icons">
+                    <a href="#"><i class="bi bi-facebook"></i></a>
+                    <a href="#"><i class="bi bi-instagram"></i></a>
+                    <a href="#"><i class="bi bi-twitter-x"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

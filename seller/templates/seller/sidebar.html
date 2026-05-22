@@ -1,0 +1,84 @@
+<style>
+  .sidebar {
+    background-color: #fcedda;
+  }
+
+  .sidebar-title {
+    color: #ee4e34;
+  }
+
+  .sidebar {
+    /* border: 3px solid red; */
+    padding: 0;
+  }
+
+  .sidebar-menu li a {
+    color: #ee4e34;
+  }
+
+  .sidebar-menu li a.active {
+    color: white;
+    background-color: #ee4e34;
+  }
+
+  .sidebar-menu li a:hover {
+    color: #F2E8C6;
+    background-color: #ee4e34;
+  }
+
+  .body .ended-streams-section,
+  .live-streams-section,
+  .scheduled-streams-section,
+  .order-section,
+  .product-section,
+  .profile-section,
+  .add-price-section,
+  .bank-accounts-section {
+    background-color: #DAD4B5;
+  }
+</style>
+<div class="sidebar">
+  <h2 class="sidebar-title">{{ seller.first_name }}</h2>
+  <ul class="sidebar-menu">
+    <li>
+      <a href="#" class="active" data-section="order-section" data-url="{% url 'seller:get_orders' %}">
+        <i class="fas fa-box me-2"></i> Orders
+      </a>
+    </li>
+    <li>
+      <a href="#" data-section="scheduled-streams-section" data-url="{% url 'seller:get_scheduled_streams' %}">
+        <i class="fas fa-calendar-alt me-2"></i>Scheduled Streams
+      </a>
+    </li>
+    <li>
+      <a href="#" data-section="live-streams-section" data-url="{% url 'seller:get_live_streams' %}">
+        <i class="fas fa-broadcast-tower me-2"></i> Live Streams
+      </a>
+    </li>
+    <li>
+      <a href="#" data-section="ended-streams-section" data-url="{% url 'seller:get_ended_streams' %}">
+        <i class="fas fa-history me-2"></i> Ended Streams
+      </a>
+    </li>
+    <li>
+      <a href="#" data-section="product-section" data-url="{% url 'seller:get_products' %}">
+        <i class="fas fa-boxes me-2"></i> Products
+      </a>
+    </li>
+    <li>
+      <a href="#" data-section="profile-section" data-url="{% url 'seller:profile_section' %}">
+        <i class="fas fa-user me-2"></i> Profile
+      </a>
+    </li>
+    <li>
+      <a href="#" data-section="bank-accounts-section" data-url="{% url 'seller:manage_bank_accounts' %}">
+        <i class="fas fa-university me-2"></i> Bank Accounts
+        </a></li>
+    <li>
+      <a href="#" data-section="add-price-section" data-url="{% url 'seller:manage_prices' %}"> 
+        <i class="fas fa-tag me-2"></i> Add Price
+      </a>
+    </li>
+    <!-- <li><a href="{% url 'seller:logout' %}">Logout</a></li> -->
+  </ul>
+</div>

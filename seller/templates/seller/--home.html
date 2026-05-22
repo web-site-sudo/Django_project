@@ -1,0 +1,155 @@
+
+{% include "seller/nav.html" %}
+{% load static %}
+<style>
+  .dashboard-container {
+    background-color: #9acbee;
+    min-height: 100vh;
+    padding: 2rem;
+    
+  }
+
+  .product-image {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+  }
+  hr{
+    border: 5px dashed #000;
+  }
+</style>
+
+<div class="header">
+    <h1>Welcome, {{ seller.first_name }} {{ seller.last_name }}!</h1>
+    <hr>
+</div>
+
+
+<div class="dashboard-container">
+
+
+    
+  <div class="order-container" style="background-color: #b13737;">
+    <div class="row">
+        <div class="col-md-12">
+            <h1 class="text-center mb-4">Order Dashboard</h1>
+            <h2 class="text-center mb-4">Total Orders: {{ orders.count }}</h2>
+        </div>
+        <div class="col-md-12">
+          <h1 class="text-center mb-4">Order List</h1>
+          <table class="table table-bordered">
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Customer Name</th>
+                <th>Total Amount</th>
+                <th>Order Date</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+          
+        </div>
+    </div>
+</div>
+
+
+
+
+<div class="container mt-4 " style="background-color: #58b137;">
+  <h1 class="text-center mb-4">Product Dashboard</h1>
+  <h2 class="text-center mb-4">Total Products: {{ products.count }}</h2>  
+  <div class="row">
+  {% for product in products %}
+  <!-- Product Card  -->
+  <div class="col-md-3 mb-4">
+      <div class="card shadow-sm">
+          {% if product.photo %}
+          <img src="{{ product.photo.url }}" class="card-img-top product-image" alt="Product Image">
+          {% else %}
+          <img src="{% static 'images/OIP.jpg' %}" class="card-img-top product-image" alt="Product Image">
+          {% endif %}
+
+
+
+
+          <div class="card-body">
+
+              <h5 class="card-title"><strong>Product Name:</strong> {{ product.name }}</h5>
+              <p class="card-text"><strong>Weight:</strong> {{ product.weight }}kg</p>
+              <p class="card-text"><strong>Description:</strong> {{ product.description }}</p>
+              <p class="card-text text-muted">
+
+                  <strong>Sell Time:</strong> 
+                  {% if product.sell_date_time %}
+                      {{ product.sell_date_time|date:"d M Y, h:i A" }}
+                  {% else %}
+                      Not available
+                  {% endif %}
+
+              </p>
+
+
+              <div class="d-flex justify-content-between">
+                  <form action="{% url 'seller:process_product'%}" method="get">
+                      <button type="submit" class="btn btn-success btn-sm fs-4">Process</button>
+                  </form>
+                  <form action="{% url 'seller:update_product' product.id %}" method="get">
+
+
+                      <button type="submit" class="btn btn-sm"><i class="bi bi-pencil-square fs-3" type="submit"></i></button>
+                  </form>
+
+                  
+                  <form action="{% url 'seller:delete_product' product.id %}" method="post">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-sm" onclick="return confirm('Are you sure you want to delete this product?')"><i class="bi bi-trash3 fs-3"></i></button>
+                  </form>
+
+
+              </div>
+          </div>
+      </div>
+  </div>
+  {% endfor %}
+</div>
+</div> 
+
+
+
+
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const ctx = document.getElementById("salesChart").getContext("2d");
+      new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: JSON.parse("{{ chart_labels|safe }}"),
+          datasets: [
+            {
+              label: "Daily Sales",
+              data: JSON.parse("{{ chart_data|safe }}"),
+              borderColor: "#4e73df",
+              tension: 0.1,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+            },
+          },
+        },
+      });
+    });
+  </script>
+
+
+</div>

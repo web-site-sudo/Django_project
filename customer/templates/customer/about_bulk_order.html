@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mutton Mitra - Bulk Orders</title>
+    <style>
+        body {
+            background-color: #fcedda;
+            color: #ee4e34;
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .title {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 2.5rem;
+        }
+
+        p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        .container {
+            flex: 1;
+            max-width: 600px;
+            color: #ee4e34;
+        }
+
+        .btn-primary {
+            background-color: #F5F5DC;
+            color: #8B0000;
+            border: none;
+            border-radius: 10px;
+            padding: 10px 20px;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            background-color: #8B0000;
+            color: #F5F5DC;
+        }
+
+        .footer {
+            background-color: #343333;
+            color: #F5F5DC;
+            padding: 10px;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .container {
+                margin: 20px 10px;
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    {% include 'customer/nav_secondary.html' %}
+    <div class="container">
+        <h1 class="title">Mutton Mitra – Bulk Orders</h1>
+        <p>Welcome to Mutton Mitra, your trusted partner for bulk mutton orders. Whether you're planning a large family gathering, a wedding feast, or a restaurant supply, we are here to provide you with the finest quality mutton at competitive prices. Our dedicated team ensures timely delivery and personalized service to meet your specific needs.</p>
+    </div>
+    <div class="footer">
+        <p>© 2025 Mutton Mitra. All Rights Reserved.</p>
+    </div>
+</body>
+
+</html>

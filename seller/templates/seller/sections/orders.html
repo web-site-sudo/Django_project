@@ -1,0 +1,77 @@
+<style>
+  .active{
+  background-color: #ee4e34 !important;
+  color: white;
+}
+.fix-thead th{
+  background-color: #fcedda !important;
+  color: #ee4e34 !important;
+  font-weight: bold;
+}
+.order-container h1{
+  border-color: #d32f2f;
+}
+</style>
+<h1>Order List</h1><h2>Total Orders: {{ order_count }}</h2>
+<div class="filter-buttons">
+  <button class="filter-btn active" data-filter="regular" data-target="orders">Regular Orders</button>
+  <button class="filter-btn" data-filter="bulk" data-target="orders">Bulk Orders</button>
+  <button class="filter-btn" data-filter="all" data-target="orders">All Orders</button>
+</div>
+<div class="order-scroll-container">
+  <table id="orders-table">
+    <thead>
+      <tr class="fix-thead">
+        <th>Order ID</th>
+        <th>Product</th>
+        <th>Quantity</th>
+        <th>Customer Name</th>
+        <th>Total Amount</th>
+        <th>Order Date</th>
+        <th>Status</th>
+        <th>Update Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for order in orders %}
+      <tr data-item-id="{{ order.items.first.id|default:'0' }}" data-bulk="{{ order.is_bulk_order|lower }}">
+        <td>{{ order.id }}</td>
+        <td>{{ order.items.first.product.name|default:'N/A' }}</td>
+        <td>{{ order.items.first.quantity|default:'N/A' }}</td>
+        <td>{{ order.customer.name|default:'N/A' }}</td>
+        <td>{{ order.total_price }}</td>
+        <td>{{ order.created_at|date:"d M Y, h:i A" }}</td>
+        <td>
+          {% if order.status == 'X' %}
+            {% if order.cancelled_by == 'S' %}
+              Seller:
+            {% else %}
+              Customer:
+            {% endif %}
+          {% endif %}
+          {{ order.items.first.get_item_status_display|default:'N/A' }}
+        </td>
+        <td>
+          {% if order.status == 'X' %}
+            <button class="btn btn-sm update-status-btn btn-cancelled" 
+                    data-item-id="{{ order.items.first.id|default:'0' }}" 
+                    style="background-color: #79a9c9;">
+              Cancelled
+            </button>
+          {% else %}
+            <button class="btn btn-sm update-status-btn" 
+                    style="background-color: #ee4e34; color: white;" 
+                    data-item-id="{{ order.items.first.id|default:'0' }}" 
+                    onclick="openUpdateModal({{ order.items.first.id|default:'0' }})">
+              Update
+            </button>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="8">No orders found.</td></tr>
+      {% endfor %}
+      
+    </tbody>
+  </table>
+</div>

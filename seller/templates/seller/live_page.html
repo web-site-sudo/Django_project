@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Streaming Broadcaster - {{ livestream.product.name }}</title>
+  <!-- Include the CSRF token as a meta tag -->
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    /* General Styling */
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #fcedda;
+      /* margin: 0;
+      padding: 20px; */
+    }
+
+    /* Container Layout */
+    .container {
+      display: flex;
+      flex-direction: column;
+      
+    }
+
+    .upper {
+      display: flex;
+      flex-direction: row;
+      gap: 20px;
+      justify-content: center;
+    }
+
+    .left,
+    .right {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .lower {
+      margin-top: 20px;
+      text-align: left;
+      background-color: #F1E3D3;
+    }
+    h1,h2,h3,h4,h5,h6 {
+      color: #ee4e34;
+    }
+    /* Stream Info */
+    p {
+      font-size: 16px;
+      color: #ee4e34;
+      margin-bottom: 5px;
+    }
+
+    /* Video Player */
+    video {
+      width: 100%;
+      max-width: 640px;
+      border-radius: 10px;
+      border: 1px solid #cbbeaf;
+      /* box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); */
+      margin: 20px 0;
+    }
+
+    /* Buttons Container */
+    div.buttons {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Button Styling */
+    button {
+      background-color: #ee4e34;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      font-size: 16px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.3s ease-in-out;
+      outline: none;
+    }
+
+    button:hover {
+      background-color: #ee4e34;
+      color: #fff;
+    }
+
+    button:disabled {
+      background-color: #fdfdfc;
+      color: black;
+      border: 1px solid #cbbeaf;
+      cursor: not-allowed;
+    }
+
+    /* Product Display (Adapted from home.html) */
+    .product-container {
+      background-color: #fcedda;
+      border-radius: 8px;
+      padding: 1rem;
+      box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+
+    .product-image {
+      width: 100%;
+      max-width: 300px;
+      object-fit: cover;
+      border-radius: 5px;
+      margin-bottom: 1rem;
+    }
+
+    .card-body h5 {
+      font-size: 1rem;
+      color: #ee4e34;
+      margin-bottom: 5px;
+    }
+
+    .card-text {
+      font-size: 0.9rem;
+      color: #ee4e34;
+    }
+
+    /* Order Table Styling (Copied from home.html) */
+    .order-container table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+
+    .order-container th {
+      background-color: #fcedda;
+      color: #ee4e34;
+      padding: 1rem;
+      text-align: left;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.9rem;
+    }
+
+    .order-container td {
+      padding: 1rem;
+      border-bottom: 1px solid #ecf0f1;
+      color: #2c3e50;
+    }
+
+    .order-container tbody tr:hover {
+      background-color: #F1E3D3;
+    }
+
+    .order-container tbody tr:nth-child(even) {
+      background-color: #F1E3D3;
+    }
+
+    .order-container td:last-child {
+      font-weight: 600;
+      color: #144328;
+    }
+
+    .order-container th:first-child,
+    .order-container td:first-child {
+      padding-left: 1.5rem;
+    }
+
+    .order-container th:last-child,
+    .order-container td:last-child {
+      padding-right: 1.5rem;
+    }
+
+    .order-scroll-container {
+      background-color: #F1E3D3;
+      max-height: 450px;
+      /* Height for ~8 orders */
+      overflow-y: auto;
+      /* Vertical scrollbar */
+      /* Ensures table layout works */
+
+      /* Webkit (Chrome, Safari, Edge) scrollbar styling */
+      &::-webkit-scrollbar {
+        width: 6px;
+        /* Thin scrollbar */
+      }
+
+      &::-webkit-scrollbar-track {
+        background: transparent;
+        /* Transparent track */
+      }
+
+      &::-webkit-scrollbar-thumb {
+        background: #888;
+        /* Scrollbar color */
+        border-radius: 3px;
+        /* Rounded edges */
+        opacity: 0;
+        /* Start hidden */
+        transition: opacity 0.3s ease;
+        /* Smooth fade */
+      }
+
+      &:hover::-webkit-scrollbar-thumb {
+        opacity: 1;
+        /* Show on hover */
+      }
+
+      /* Firefox scrollbar styling */
+      scrollbar-width: thin;
+      /* Thin scrollbar */
+      scrollbar-color: #888 transparent;
+      /* Thumb color, transparent track */
+    }
+
+    .fix-thead {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      /* Ensure headers stay above scrolling content */
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .upper {
+        flex-direction: column;
+      }
+
+      .left,
+      .right {
+        width: 100%;
+      }
+
+      video {
+        max-width: 100%;
+      }
+
+      .buttons {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      button {
+        width: 80%;
+      }
+
+      .order-scroll-container {
+        max-height: 300px;
+        /* Adjust for smaller screens */
+      }
+
+      .product-image {
+        max-width: 200px;
+      }
+    }
+  </style>
+</head>
+
+<body class="py-5" style="background-color: whitesmoke;">
+  {% include "seller/nav.html" %}
+  <div class="container mt-5 p-4 rounded-2" style="background-color: #fcedda;">
+    <div class="upper align-items-stretch">
+      <div class="left card p-2 bg-transparent">
+        <div class="video-head">
+          <h1>Live Stream: {{ livestream.product.name }}</h1>
+
+          <p id="liveStatus">Status: {{ livestream.status }}</p>
+          <p id="liveStart">Started at: {% if livestream.actual_start %}{{ livestream.actual_start }}{% else %}Not
+            started{% endif %}</p>
+        </div>
+        <video id="localVideo" autoplay muted></video>
+
+        <div class="buttons">
+          <!-- Button to turn on the camera -->
+          <button id="cameraButton">Turn On Camera</button>
+          <!-- These buttons are disabled until appropriate -->
+          <button id="startButton" disabled>Start Live</button>
+          <button id="stopButton" disabled>Stop Live</button>
+        </div>
+      </div>
+      <div class="right card p-2 bg-transparent">
+        <h2>Selected Product</h2>
+        <div class="product-container shadow-none">
+
+          <img src="{{ livestream.product.photo.url }}" class="product-image" alt="Product Image" style="border:2px solid black">
+
+          <div class="card-body p-4">
+            <div class="row gy-3 align-items-start">
+              <!-- Product Name -->
+              <div class="col-md-6">
+                <h5 class="mb-1" style="color: #ee4e34;">
+                  <strong>Product Name:</strong> {{ livestream.product.name }}
+                </h5>
+              </div>
+
+              <!-- Weight -->
+              <div class="col-md-6">
+                <p class="mb-1"style="color: #ee4e34;">
+                  <strong>Weight:</strong> {{ livestream.product.weight }} kg
+                </p>
+              </div>
+              </div>
+              <div class="row gy-3 align-items-start">
+              <!-- Description -->
+                <div class="col-md-6">
+                  <p class="mb-1" style="color: #ee4e34;">
+                    <strong>Description:</strong> {{ livestream.product.description }}
+                  </p>
+                </div>
+
+                <!-- Sell Time -->
+                <div class="col-md-6">
+                  <p class="mb-1" style="color: #ee4e34;">
+                    <strong>Sell Time:</strong>
+                    {% if livestream.product.sell_date_time %}
+                    {{ livestream.product.sell_date_time|date:"d M Y, h:i A" }}
+                    {% else %}
+                    Not available
+                    {% endif %}
+                  </p>
+                </div>
+            
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- <div class="lower order-container">
+    <h2>Orders for {{ livestream.product.name }}</h2>
+    <h3>Total Orders: {{ order_count }}</h3>
+    <table id="orders-table">
+      <thead>
+        <tr class="fix-thead">
+          <th>Order ID</th>
+          <th>Customer Name</th>
+          <th>Total Amount</th>
+          <th>Order Date</th>
+          <th>Status</th>
+          <th>Update Status</th>
+        </tr>
+      </thead>
+      <tbody class="order-scroll-container">
+        {% for order in orders %}
+        <tr data-item-id="{{ order.items.first.id }}">
+          <td>{{ order.id }}</td>
+          <td>{{ order.customer.name }}</td>
+          <td>{{ order.total_price }}</td>
+          <td>{{ order.created_at|date:"d M Y, h:i A" }}</td>
+          <td>
+            {% if order.status == 'X' %}
+            {% if order.cancelled_by == 'S' %}
+            Seller:
+            {% else %}
+            Customer:
+            {% endif %}
+            {% endif %}
+            {{ order.items.first.get_item_status_display }}
+          </td>
+          <td>
+            {% if order.status == 'X' %}
+            <button class="btn btn-sm update-status-btn btn-cancelled" data-item-id="{{ order.items.first.id }}"
+              style="background-color: #79a9c9;">
+              Cancelled
+            </button>
+            {% else %}
+            <button class="btn btn-sm update-status-btn" style="background-color: #3498db; color: white;"
+              data-item-id="{{ order.items.first.id }}" onclick="openUpdateModal({{ order.items.first.id }})">
+              Update
+            </button>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6">No orders found for this product.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div> -->
+  <div class="lower order-container p-4 container mt-5 rounded-2" style="background-color: white;">
+    <div class="mb-4hh">
+      <h2 class="fw-bold" style="color: #ee4e34;">{{ livestream.product.name }} - Orders</he>
+      <h5 style="color: #ee4e34;">Total Orders: {{ order_count }}</h5>
+    </div>
+
+    <div class="table-responsive border rounded shadow-sm">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light sticky-top">
+          <tr>
+            <th scope="col">Order ID</th>
+            <th scope="col">Customer Name</th>
+            <th scope="col">Total Amount</th>
+            <th scope="col">Order Date</th>
+            <th scope="col">Status</th>
+            <th scope="col">Update Status</th>
+          </tr>
+        </thead>
+        <tbody class="order-scroll-container" >
+          {% for order in orders %}
+          <tr data-item-id="{{ order.items.first.id }}">
+            <td>#{{ order.id }}</td>
+            <td>{{ order.customer.name }}</td>
+            <td>₹{{ order.total_price }}</td>
+            <td>{{ order.created_at|date:"d M Y, h:i A" }}</td>
+            <td>
+              {% if order.status == 'X' %}
+              {% if order.cancelled_by == 'S' %}
+              <span class="text-danger">Seller:</span>
+              {% else %}
+              <span class="text-warning">Customer:</span>
+              {% endif %}
+              {% endif %}
+              {{ order.items.first.get_item_status_display }}
+            </td>
+            <td>
+              {% if order.status == 'X' %}
+              <button class="btn btn-sm btn-outline-secondary disabled">
+                Cancelled
+              </button>
+              {% else %}
+              <button class="btn btn-sm" onclick="openUpdateModal({{ order.items.first.id }})"style="color:white; background-color: #ee4e34;">
+                Update
+              </button>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="6" class="text-center text-muted " style="background-color: #F1E3D3 !important;">No orders found for this product.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  </div>
+
+  <!-- Modal for Update Status (copied from home.html) -->
+  <div class="modal fade" id="updateStatusModal" tabindex="-1" aria-labelledby="updateStatusModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="updateStatusModalLabel">Update Item Status</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <!-- Form will be loaded here via AJAX -->
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="button" class="btn" id="submitStatusForm"style="background-color: #ee4e34;color:white">Update Status</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Function to get a cookie (for CSRF token)
+    function getCookie(name) {
+      let cookieValue = null;
+      if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+          const cookie = cookies[i].trim();
+          if (cookie.substring(0, name.length + 1) === (name + '=')) {
+            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+            break;
+          }
+        }
+      }
+      return cookieValue;
+    }
+
+    const csrfToken = getCookie('csrftoken');
+    const streamKey = "{{ livestream.stream_key }}";
+    let mediaRecorder;
+    let ws;
+    let stream;
+
+    // Turn On Camera: Request access to camera and microphone.
+    document.getElementById("cameraButton").addEventListener("click", async () => {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        document.getElementById("localVideo").srcObject = stream;
+        document.getElementById("startButton").disabled = false;
+        document.getElementById("cameraButton").disabled = true;
+        console.log("Camera turned on.");
+      } catch (error) {
+        console.error("Error accessing camera:", error);
+        alert("Failed to access camera. Please check your permissions.");
+      }
+    });
+
+    // Function to call the Django start_live view via AJAX
+    function startLiveAJAX() {
+      fetch("{% url 'seller:start_live' livestream.id %}", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": csrfToken
+        },
+        body: JSON.stringify({})
+      })
+        .then(response => response.json())
+        .then(data => {
+          console.log("Live started:", data);
+          document.getElementById("liveStatus").innerText = "Status: " + data.status;
+          document.getElementById("liveStart").innerText = "Started at: " + data.actual_start;
+        })
+        .catch(error => console.error("Error starting live:", error));
+    }
+
+    // Function to call the Django stop_live view via AJAX and redirect to home
+    function stopLiveAJAX() {
+      fetch("{% url 'seller:stop_live' livestream.id %}", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": csrfToken
+        },
+        body: JSON.stringify({})
+      })
+        .then(response => response.json())
+        .then(data => {
+          console.log("Live stopped:", data);
+          if (data.redirect_url) {
+            window.location.href = data.redirect_url;
+          } else {
+            window.location.href = "{% url 'seller:home' %}";
+          }
+        })
+        .catch(error => {
+          console.error("Error stopping live:", error);
+          window.location.href = "{% url 'seller:home' %}";
+        });
+    }
+
+    // Start Live Streaming: Opens WebSocket and starts recording.
+    function startStreaming() {
+      if (!stream) {
+        alert("Please turn on the camera first!");
+        return;
+      }
+      ws = new WebSocket(`ws://localhost:8081?stream_key=${streamKey}`);
+      ws.onopen = () => console.log("WebSocket connected with stream key:", streamKey);
+      ws.onerror = (error) => console.error("WebSocket error:", error);
+
+      mediaRecorder = new MediaRecorder(stream, { mimeType: "video/webm; codecs=vp8,opus" });
+      mediaRecorder.ondataavailable = (event) => {
+        if (event.data.size > 0 && ws.readyState === WebSocket.OPEN) {
+          ws.send(event.data);
+        }
+      };
+      mediaRecorder.start(1000);
+      console.log("Live streaming started.");
+
+      document.getElementById("startButton").disabled = true;
+      document.getElementById("stopButton").disabled = false;
+    }
+
+    // Stop Live Streaming: Stops recording and closes WebSocket.
+    function stopStreaming() {
+      if (mediaRecorder && mediaRecorder.state !== "inactive") {
+        mediaRecorder.stop();
+        console.log("Live streaming stopped.");
+      }
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.close();
+        console.log("WebSocket closed.");
+      }
+      document.getElementById("startButton").disabled = false;
+      document.getElementById("stopButton").disabled = true;
+    }
+
+    // When the Start Live button is clicked, first update the DB then start streaming.
+    document.getElementById("startButton").addEventListener("click", (e) => {
+      e.preventDefault();
+      startLiveAJAX();
+      startStreaming();
+    });
+
+    // When the Stop Live button is clicked, stop streaming then update DB and redirect to home.
+    document.getElementById("stopButton").addEventListener("click", (e) => {
+      e.preventDefault();
+      stopStreaming();
+      stopLiveAJAX();
+    });
+
+    // Modal for Update Status (copied from home.html)
+    function openUpdateModal(itemId) {
+      const modal = new bootstrap.Modal(document.getElementById('updateStatusModal'));
+      const modalBody = document.querySelector('#updateStatusModal .modal-body');
+
+      fetch(`/seller/update_item_status/${itemId}/`, {
+        method: 'GET',
+        headers: {
+          'X-Requested-With': 'XMLHttpRequest',
+        },
+      })
+        .then(response => response.text())
+        .then(html => {
+          modalBody.innerHTML = html;
+          modal.show();
+        })
+        .catch(error => {
+          console.error('Error fetching form:', error);
+          modalBody.innerHTML = '<p>Error loading form. Please try again.</p>';
+          modal.show();
+        });
+    }
+
+    document.getElementById('submitStatusForm').addEventListener('click', function () {
+      const form = document.querySelector('#updateStatusModal form');
+      const itemId = form.action.split('/').slice(-2)[0];
+      const formData = new FormData(form);
+
+      fetch(form.action, {
+        method: 'POST',
+        body: formData,
+        headers: {
+          'X-CSRFToken': getCookie('csrftoken'),
+          'X-Requested-With': 'XMLHttpRequest',
+        },
+      })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            const statusCell = document.querySelector(`tr[data-item-id="${itemId}"] td:nth-child(5)`);
+            const updateButton = document.querySelector(`tr[data-item-id="${itemId}"] .update-status-btn`);
+            if (statusCell) {
+              statusCell.textContent = data.new_status;
+            }
+            if (data.new_status === 'Cancelled') {
+              updateButton.disabled = true;
+              updateButton.textContent = 'Cancelled';
+              updateButton.classList.add('btn-cancelled');
+              updateButton.removeAttribute('onclick');
+            }
+            bootstrap.Modal.getInstance(document.getElementById('updateStatusModal')).hide();
+          } else {
+            alert('Error updating status: ' + (data.error || 'Unknown error'));
+          }
+        })
+        .catch(error => {
+          console.error('Error submitting form:', error);
+          alert('Error submitting form. Please try again.');
+        });
+    });
+  </script>
+</body>
+
+</html>

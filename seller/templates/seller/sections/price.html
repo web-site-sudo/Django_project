@@ -1,0 +1,181 @@
+{% load static %}
+<style>
+  /* Custom CSS for the layout */
+  .container {
+    max-width: 1200px;
+    margin: 40px auto 16px;
+    padding: 0 15px;
+    background-color: white;
+  }
+
+  .card {
+    background-color: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    padding: 32px;
+  }
+
+  .header-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+
+  .title {
+    color: #ee4e34;
+    font-size: 1.75rem;
+    font-weight: 600;
+    margin: 0;
+  }
+
+  .edit-button {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 16px;
+    background-color: #ee4e34;
+    color: white;
+    border: 1px solid #ee4e34;
+    border-radius: 4px;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: background-color 0.3s, color 0.3s;
+  }
+
+  .edit-button:hover {
+    background-color: #ee4e34;
+    color: black;
+  }
+
+  .edit-button i {
+    margin-right: 8px;
+  }
+
+  .current-price-section {
+    margin-bottom: 24px;
+  }
+
+  .label {
+    color: #ee4e34;
+    font-size: 0.9rem;
+    font-weight: 500;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .price-display {
+    display: flex;
+    align-items: center;
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 12px 16px;
+  }
+
+  .price-display i {
+    color: #ee4e34;
+    font-size: 1.25rem;
+    margin-right: 8px;
+  }
+
+  .price-value {
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  .discounts-title {
+    color: #ee4e34;
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin: 32px 0 16px;
+  }
+
+  .discounts-grid {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0 -10px;
+  }
+
+  .discount-item {
+    flex: 0 0 50%;
+    max-width: 50%;
+    padding: 0 10px;
+    margin-bottom: 16px;
+    box-sizing: border-box;
+  }
+
+  .discount-display {
+    display: flex;
+    align-items: center;
+    background-color: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 12px 16px;
+  }
+
+  .discount-display i {
+    color: #ee4e34;
+    font-size: 1.25rem;
+    margin-right: 8px;
+  }
+
+  .discount-value {
+    font-size: 1rem;
+    font-weight: 500;
+    color: #ee4e34;
+  }
+
+  /* Responsive design */
+  @media (max-width: 768px) {
+    .discount-item {
+      flex: 0 0 100%;
+      max-width: 100%;
+    }
+
+    .header-section {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .edit-button {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+</style>
+
+<div class="container">
+  <div class="card">
+    <div class="header-section">
+      <h2 class="title">Manage Daily Prices</h2>
+      <a href="{% url 'seller:manage_prices' %}" class="edit-button">
+        <i class="bi bi-pencil-square"></i> Edit Prices
+      </a>
+    </div>
+
+    <!-- Current Price -->
+    <div class="current-price-section">
+      <label class="label">Current Price</label>
+      <div class="price-display">
+        <i class="bi bi-currency-rupee"></i>
+        <span class="price-value">{{ form.current_price.value }}</span>
+      </div>
+    </div>
+
+    <!-- Discounts -->
+    <h4 class="discounts-title">Discounts for Advance Booking</h4>
+    <div class="discounts-grid">
+      {% for item in day_fields %}
+      <div class="discount-item">
+        <label class="label">{{ item.label }}</label>
+        <div class="discount-display">
+          <i class="bi bi-percent"></i>
+          <span class="discount-value">{{ item.field.value }}</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>

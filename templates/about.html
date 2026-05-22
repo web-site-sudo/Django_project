@@ -1,0 +1,111 @@
+
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Mutton Shop - About Us</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background-color: whitesmoke;
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    header {
+      background: #fcedda;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 10px 20px;
+      height: 60px;
+    }
+
+    header span {
+      font-size: 2em;
+      color: #ee4e34;
+      font-weight: bold;
+      text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.1);
+    }
+    .btn-home{
+      background-color: #ee4e34;
+      color: #fff;
+      padding: 5px 10px;
+      text-decoration: none;
+      border-radius: 5px;
+      font-size:15px;
+      position: absolute;
+      right: 20px;
+      top: 25px;
+      font-weight: bold;
+    }
+    .btn-home:hover {
+      background-color: #d43f2a;
+      color: black;
+    }
+    .content {
+      max-width: 1000px;
+      margin: 40px auto;
+      padding: 20px;
+      background-color:#fcedda;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+    }
+
+    .content p {
+      color: #ee4e34;
+      font-size: 32px;
+      margin-bottom: 20px;
+    }
+
+    .content p {
+      line-height: 1.6;
+      font-size: 18px;
+    }
+
+    .images {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-around;
+      margin-top: 30px;
+      margin-bottom: 30px;
+      gap: 20px;
+    }
+
+    .images img {
+      width: 300px;
+      border-radius: 15px;
+      box-shadow: 0 8px 15px rgba(0, 0, 0, 0.7);
+      transition: transform 0.3s ease;
+    }
+
+    .images img:hover {
+      transform: scale(1.05) rotate(-1deg);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <span>About Us</span>
+    <a class="btn-home" href="{% url 'customer:home' %}">HOME</a>
+  </header>
+  <div class="content">
+    <p>Welcome to Mutton Shop – your trusted destination for premium, ethically-sourced mutton. We are passionate about delivering fresh, hygienically processed meat while supporting responsible farming practices. Our team ensures top-quality cuts at affordable prices, so you can enjoy every bite with confidence.</p>
+
+    <div class="images">
+      <img src="{% static 'customer/images/fresh_mutton.jpg' %}" alt="Fresh Mutton">
+      <img src="{% static 'customer/images/free-growth-hormone-free.jpg' %}" alt="Cooked Mutton">
+      <img src="{% static 'customer/images/background-top-view.jpg' %}" alt="Mutton Dish">
+    </div>
+  </div>
+
+</body>
+</html>
+
+
+
+
+

@@ -1,0 +1,161 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Seller Home - Mutton Mitra</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'leaflet/leaflet.min.css' %}" />
+    <script defer src="{% static 'leaflet/leaflet.min.js' %}"></script>
+    <link rel="stylesheet" href="{% static 'seller/css/home.css' %}">
+    <style>
+      #updateProfileModal .modal-dialog,
+      #updateLocationModal .modal-dialog {
+        max-width: 800px;
+      }
+      #map {
+        height: 400px;
+        width: 100%;
+      }
+      .loading-indicator {
+        display: none;
+        font-size: 0.8rem;
+        color: #666;
+        margin-top: 5px;
+      }
+      .error-message {
+        display: none;
+        font-size: 0.8rem;
+        color: #dc3545;
+        margin-top: 5px;
+      }
+    </style>
+  </head>
+  <body>
+    {% include "seller/nav.html" %}
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <h2 class="sidebar-title">Hi , {{ seller.first_name }}</h2>
+      <ul class="sidebar-menu">
+        <li><a href="#" data-section="order-section" data-url="{% url 'seller:get_orders' %}" class="active">Orders</a></li>
+        <li><a href="#" data-section="scheduled-streams-section" data-url="{% url 'seller:get_scheduled_streams' %}">Scheduled Streams</a></li>
+        <li><a href="#" data-section="live-streams-section" data-url="{% url 'seller:get_live_streams' %}">Live Streams</a></li>
+        <li><a href="#" data-section="ended-streams-section" data-url="{% url 'seller:get_ended_streams' %}">Ended Streams</a></li>
+        <li><a href="#" data-section="product-section" data-url="{% url 'seller:get_products' %}">Products</a></li>
+        <li><a href="#" data-section="profile-section" data-url="{% url 'seller:profile_section' %}">Profile</a></li>
+        <li><a href="#" data-section="bank-accounts-section" data-url="{% url 'seller:manage_bank_accounts' %}">Bank Accounts</a></li>
+        <li><a href="#" data-section="add-price-section" data-url="{% url 'seller:manage_prices' %}">Add Price</a></li>
+        <li><a href="{% url 'seller:logout' %}">Logout</a></li>
+      </ul>
+    </div>
+
+    <!-- Main content area -->
+    <div class="main-content">
+      <div class="body">
+        <div class="order-container">
+          <!-- Order List Section -->
+          <div class="order-section"></div>
+
+          <!-- Scheduled Streams Section -->
+          <div class="scheduled-streams-section" style="display: none;"></div>
+
+          <!-- Live Streams Section -->
+          <div class="live-streams-section" style="display: none;"></div>
+
+          <!-- Ended Streams Section -->
+          <div class="ended-streams-section" style="display: none;"></div>
+        </div>
+
+        <!-- Product Section -->
+        <div class="product-container product-section" style="display: none;"></div>
+
+        <!-- Profile Section -->
+        <div class="profile-section" style="display: none;"></div>
+
+        <!-- Bank Accounts Section -->
+        <div class="bank-accounts-section" style="display: none;"></div>
+
+        <!-- Add Price Section -->
+        <div class="add-price-section" style="display: none;"></div>
+      </div>
+    </div>
+
+    <!-- Modal for Update Status -->
+    <div class="modal fade" id="updateStatusModal" tabindex="-1" aria-labelledby="updateStatusModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="updateStatusModalLabel">Update Item Status</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <!-- Form will be loaded here via AJAX -->
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-primary" id="submitStatusForm">Update Status</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal for Add Product -->
+    <div class="modal fade" id="addProductModal" tabindex="-1" aria-labelledby="addProductModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="addProductModalLabel">Add New Product</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <!-- Form will be loaded here via AJAX -->
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-primary" id="submitAddProductForm">Add Product</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal for Update Product -->
+    <div class="modal fade" id="updateProductModal" tabindex="-1" aria-labelledby="updateProductModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="updateProductModalLabel">Update Product</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <!-- Form will be loaded here via AJAX -->
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-primary" id="submitUpdateProductForm">Update Product</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const sectionUrls = {
+        'order-section': '{% url 'seller:get_orders' %}',
+        'scheduled-streams-section': '{% url 'seller:get_scheduled_streams' %}',
+        'live-streams-section': '{% url 'seller:get_live_streams' %}',
+        'ended-streams-section': '{% url 'seller:get_ended_streams' %}',
+        'product-section': '{% url 'seller:get_products' %}',
+        'add-product': '{% url 'seller:add_product' %}',
+        'profile-section': '{% url 'seller:profile_section' %}',
+        'update-profile': '{% url 'seller:update_profile' %}',
+        'update-location': '{% url 'seller:update_location' %}',
+        'bank-accounts-section': '{% url 'seller:manage_bank_accounts' %}',
+        'add-price-section': '{% url 'seller:manage_prices' %}'
+      };
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'seller/js/home.js' %}"></script>
+  </body>
+</html>

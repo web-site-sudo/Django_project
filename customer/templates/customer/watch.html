@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Live Stream - {{ stream.title }}</title>
+
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/video.js/7.20.3/video-js.min.css"
+      rel="stylesheet"
+    />
+
+    <style>
+      .video-container {
+        max-width: 900px;
+        margin: 20px auto;
+        text-align: center;
+      }
+      .video-js {
+        width: 100%;
+        height: 0;
+        padding-bottom: 56.25%;
+        position: relative;
+      }
+      .video-js video {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+      }
+      .stream-status {
+        margin: 10px 0;
+        padding: 10px;
+        background: #f5f5f5;
+        border-radius: 5px;
+        display: flex;
+        justify-content: space-between;
+      }
+      .error-message {
+        color: red;
+        display: none;
+        margin-top: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="video-container">
+      <h2>{{ stream.product.name }} {{ stream.actual_start }}</h2>
+
+      <div class="stream-status">
+        <span>👥 Viewers: <span id="viewer-count">{{ stream.viewers }}</span></span>
+        <span>📡 Status: <span id="stream-status">{{ stream.status }}</span></span>
+      </div>
+
+      <div class="error-message" id="player-error"></div>
+
+      <video
+        id="video-player"
+        class="video-js vjs-default-skin"
+        controls
+        autoplay
+        playsinline
+        poster="{% if stream.is_live %}/static/live-poster.jpg{% else %}/static/offline-poster.jpg{% endif %}"
+      >
+        <source
+          src="http://127.0.0.1:8080/hls/{{ stream_key }}/index.m3u8"
+          type="application/x-mpegURL"
+        />
+        <p class="vjs-no-js">
+          Please enable JavaScript to view this live stream.
+        </p>
+      </video>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/video.js/7.20.3/video.min.js"></script>
+
+    <script>
+      var player = videojs("video-player", {
+        controls: true,
+        autoplay: true,
+        preload: "auto",
+        liveui: true,
+        html5: {
+          vhs: {
+            enableLowInitialPlaylist: true,
+            liveSyncDurationCount: 3, // Increase sync duration
+            liveMaxLatencyDurationCount: 6, // Increase max latency
+            maxPlaylistRetries: 10, // Retry more times before giving up
+            overrideNative: true, // Force VHS over native HLS
+          },
+        },
+      });
+
+      let retryCount = 0;
+      const maxRetries = 5;
+
+      player.on("error", () => {
+        const error = player.error();
+        const errorDisplay = document.getElementById("player-error");
+        errorDisplay.textContent = `Error: ${error.message} (Code ${error.code})`;
+        errorDisplay.style.display = "block";
+
+        if (retryCount < maxRetries) {
+          setTimeout(() => {
+            console.log(`Retrying HLS source, attempt ${retryCount + 1}`);
+            player.src({
+              type: "application/x-mpegURL",
+              src: "http://127.0.0.1:8080/hls/{{ stream_key }}/index.m3u8",
+            });
+            player.play();
+            retryCount++;
+          }, 5000 * (retryCount + 1));
+        }
+      });
+
+      async function updateStreamStatus() {
+        try {
+          const response = await fetch(`/api/streams/{{ stream_key }}/`);
+          if (!response.ok)
+            throw new Error(`HTTP error! Status: ${response.status}`);
+
+          const data = await response.json();
+          document.getElementById("viewer-count").textContent = data.viewers || 0;
+          document.getElementById("stream-status").textContent = data.is_live
+            ? "Live"
+            : "Offline";
+
+          if (!data.is_live) {
+            player.poster("/static/offline-poster.jpg");
+            player.pause();
+          }
+        } catch (error) {
+          console.error("Status update failed:", error);
+        }
+      }
+
+      setInterval(updateStreamStatus, 5000);
+
+      window.addEventListener("beforeunload", () => {
+        navigator.sendBeacon("/api/streams/{{ stream_key }}/viewer-leave/");
+      });
+    </script>
+  </body>
+</html>

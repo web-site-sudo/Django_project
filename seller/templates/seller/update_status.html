@@ -1,0 +1,8 @@
+{% if item.order.status == 'X' %}
+    <p class="alert alert-warning">This order has been cancelled by {{ item.order.get_cancelled_by_display }}</p>
+{% else %}
+    <form method="post" action="{% url 'seller:update_item_status' item.id %}">
+        {% csrf_token %}
+        {{ form.as_p }}
+    </form>
+{% endif %}

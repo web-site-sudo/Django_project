@@ -1,0 +1,94 @@
+{% load static %}
+<!-- Bootstrap 5 CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+    .navbar {
+        background-color: #fcedda;
+        padding: 0 20px;
+        height: 70px;
+    }
+
+    .navbar-brand {
+        color: #ee3e34 !important;
+        font-weight: bold;
+        font-size: 1.5rem;
+    }
+
+    .nav-link {
+        color: #ee3e34 !important;
+        font-size: 1.1rem;
+        font-weight: bold;
+        transition: color 0.3s ease-in-out;
+    }
+
+    .nav-link:hover {
+        color: #d32f2f !important;
+    }
+
+    .dropdown-menu {
+        background-color: #fcedda;
+        border: none;
+        right: 0;
+        left: auto;
+    }
+
+    .dropdown-item {
+        color: #ee3e34;
+        font-size: 1rem;
+        transition: color 0.3s ease-in-out;
+    }
+
+    .dropdown-item:hover {
+        color: #d32f2f;
+        background-color: #fcedda;
+    }
+
+    @media (max-width: 768px) {
+        .navbar {
+            height: auto;
+        }
+    }
+</style>
+
+<nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container-fluid">
+        <a class="navbar-brand d-flex align-items-center" href="{% url 'customer:home' %}">
+            <img src="{% static 'images/logo/logo.jpg' %}" alt="Logo" width="40" height="40" class="me-2 rounded-circle" />
+            <span>MuttonMitra</span>
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+            aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto align-items-center gap-2">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'customer:our_promise' %}">Our Promise</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'customer:about_us' %}">About Us</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'customer:contact_us' %}">Contact Us</a>
+                </li>
+                <!-- Profile Dropdown -->
+                <li class="nav-item dropdown">
+                    <a class="nav-link d-flex align-items-center" href="#" id="profileDropdown" role="button"
+                        data-bs-toggle="dropdown" aria-expanded="false">
+                        <img src="{% static 'images/profile-icon.png' %}" alt="Profile" width="30" height="30"
+                            class="rounded-circle me-1">
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end rounded-3 mt-2">
+                        <li><a class="dropdown-item text-danger" href="{% url 'customer:logout' %}">Logout</a></li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Bootstrap 5 JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

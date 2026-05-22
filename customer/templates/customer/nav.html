@@ -1,0 +1,664 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mutton Mitra</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      integrity="sha384-KyZXEAg3QhqLMpG8r+8fhAXLRk2vvoC2f3B09zVXn8CA5QIVfZOJ3BCsw2P0p/We"
+      crossorigin="anonymous"
+    />
+    <link rel="stylesheet" href="{% static 'leaflet/leaflet.min.css' %}" />
+    <script defer src="{% static 'leaflet/leaflet.min.js' %}"></script>
+    <style>
+    
+      #title {
+  font-size: 24px;
+  font-weight: bold;
+  color: #ee3e34;
+}
+
+.navbar {
+  padding: 0 20px;
+  background-color: #fcedda;
+  height: 70px;
+}
+.navbar div a img{
+  border-radius: 50%;
+}
+.nav-item {
+  font-size: 18px;
+  font-weight: bold;
+  z-index: 1000;
+}
+
+.nav-link {
+  color: #ee3e34;
+  transition: color 0.3s ease-in-out;
+}
+
+.nav-link:hover {
+  color: #d32f2f;
+}
+.nav-item:active{
+  color: #ee3e34;
+}
+.dropdown-item {
+  font-size: 16px;
+  color: #ee3e34;
+  transition: color 0.3s ease-in-out;
+  
+}
+.nav-item:hover,
+.dropdown-item:hover {
+  color: #ee3e34;
+  transform: scale(1.05);
+  background-color: #fcedda;
+}
+
+.dropdown-menu {
+  background-color: #fcedda;
+  border: none;
+  right: 0;
+  left: auto;
+  margin-top: 0;
+  max-width: 220px;
+}
+ 
+.dropdown .nav-link[aria-expanded="true"] {
+    color: #ee3e34 !important;
+}
+.nav-link.profile-toggle::after {
+  display: none;
+}
+
+.slide-panel {
+  position: fixed;
+  top: 0;
+  right: -350px;
+  width: 350px;
+  height: 100%;
+  background: #fcedda;
+  transition: right 0.3s ease-in-out;
+  z-index: 1000;
+  padding: 20px;
+  box-shadow: -2px 0 5px rgba(0, 0, 0, 0.2);
+}
+
+.slide-panel.active {
+  right: 0;
+}
+
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  display: none;
+  z-index: 999;
+}
+
+.overlay.active {
+  display: block;
+}
+
+.messages {
+  position: fixed;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1001;
+  width: 90%;
+  max-width: 500px;
+}
+
+#nav_mapModal .modal-dialog {
+  max-width: 800px;
+}
+
+#nav_map {
+  height: 400px;
+  width: 100%;
+}
+
+.loading-indicator {
+  display: none;
+  font-size: 0.8rem;
+  color: #666;
+  margin-top: 5px;
+}
+
+.error-message {
+  display: none;
+  font-size: 0.8rem;
+  color: #dc3545;
+  margin-top: 5px;
+}
+.btn-pri {
+        color: #ee3e34 !important;
+        background-color: #fcedda !important;
+        border-color: #fcedda;
+        padding: 0.5rem 1.5rem;
+      }
+
+      .btn-pri:hover {
+        color: white !important;
+        background-color: #ee3e34!important;
+        border-color: #ee3e34 !important;
+      }
+      .btn-pri:active{
+        background-color: #ee3e34 !important;
+        border-color: #ee3e34 !important;
+      }
+      .btn-prim {
+        color: white !important;
+        background-color: #ee4e34 !important;
+        border-color: #fcedda;
+        padding: 0.5rem 1.5rem;
+      }
+
+      .btn-prim:hover {
+        color: white !important;
+        background-color: #ee3e34!important;
+        border-color: #ee3e34 !important;
+      }
+      .btn-prim:active{
+        background-color: #ee3e34 !important;
+        border-color: #ee3e34 !important;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg px-4">
+      <div class="container-fluid d-flex justify-content-between align-items-center">
+        <a class="navbar-brand d-flex align-items-center" href="{% url 'customer:home' %}">
+          <img
+            src="{% static 'images/logo/logo.jpg' %}"
+            alt="Logo"
+            width="40"
+            height="40"
+            class="me-2"
+          />
+          <span class="fw-bold" id="title">MuttonMitra</span>
+        </a>
+
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNavDropdown"
+          aria-controls="navbarNavDropdown"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse justify-content-end" id="navbarNavDropdown">
+          <ul class="navbar-nav align-items-center">
+            <li class="nav-item">
+              <a class="nav-link" href="#" id="locationBtn" data-bs-toggle="modal" data-bs-target="#nav_mapModal">Location</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'customer:orders' %}">Orders</a>
+            </li>
+            <li class="nav-item dropdown">
+              <a
+                class="nav-link "
+                href="#"
+                role="button"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+              >
+                Bulk Order
+              </a>
+              <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="{% url 'customer:customer_create_bulk_order' %}">Request Bulk Order</a></li>
+                <li><a class="dropdown-item" href="{% url 'customer:customer_bulk_order_list' %}">Bulk Order list</a></li>
+                 <li><a class="dropdown-item" href="{%url 'customer:about_bulk_order'%}">About Bulk Order</a></li>
+              </ul>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'customer:our_promise' %}">Our Promise</a>
+            </li>
+            <li class="nav-item">
+               <a class="nav-link" href="{% url 'customer:about_us' %}">About Us</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'customer:contact_us' %}">Contact Us</a>
+            </li>
+            <li class="nav-item dropdown">
+              <a class="nav-link profile-toggle" href="#" role="button" id="profileToggle">
+                <img src="{% static 'images/profile-icon.png' %}" alt="Profile" width="30" height="30" class="rounded-circle">
+              </a>
+              <ul class="dropdown-menu dropdown-menu-end" id="profileDropdown">
+                <li><a class="dropdown-item" href="#" id="editProfileBtn">Edit Profile</a></li>
+                <li><a class="dropdown-item" href="#" id="changePasswordBtn">Change Password</a></li>
+                <li><a class="dropdown-item" href="#" id="changeAddressBtn">Change Address</a></li>
+                <li><a class="dropdown-item" href="{% url 'customer:logout' %}">Logout</a></li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+
+
+    <div class="overlay" id="nav_overlay"></div>
+    <div class="slide-panel" id="profilePanel">
+      <!-- Edit Profile Form -->
+      <div id="editProfileForm" style="display: none;">
+        <h4>Update Profile</h4>
+        <form method="POST" action="{% url 'customer:update_profile' %}">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label for="phone" class="form-label">Phone Number:</label>
+            {{user.phone}}
+          </div>
+          <div class="mb-3">
+            <label for="nav_name" class="form-label">Full Name</label>
+            <input type="text" class="form-control" id="nav_name" name="name" value="{{ user.name }}" required>
+          </div>
+          <div class="mb-3">
+            <label for="nav_email" class="form-label">Email</label>
+            <input type="email" class="form-control" id="nav_email" name="email" value="{{ user.email }}" required>
+          </div>
+          <button type="submit" class="btn btn-prim">Save Changes</button>
+          <button type="button" class="btn btn-secondary" id="profile_closePanel">Close</button>
+        </form>
+      </div>
+
+      <!-- Change Password Form -->
+      <div id="changePasswordForm" style="display: none;">
+        <h4>Change Password</h4>
+        <form method="POST" action="{% url 'customer:change_password' %}">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label for="nav_current_password" class="form-label">Current Password</label>
+            <input type="password" class="form-control" id="nav_current_password" name="current_password" required>
+          </div>
+          <div class="mb-3">
+            <label for="nav_new_password" class="form-label">New Password</label>
+            <input type="password" class="form-control" id="nav_new_password" name="new_password" required>
+          </div>
+          <div class="mb-3">
+            <label for="nav_confirm_password" class="form-label">Confirm New Password</label>
+            <input type="password" class="form-control" id="nav_confirm_password" name="confirm_password" required>
+          </div>
+          <button type="submit" class="btn btn-prim">Change Password</button>
+          <button type="button" class="btn btn-secondary" id="password_closePanel">Close</button>
+        </form>
+      </div>
+
+      <!-- Change Address Form with Lat/Long -->
+      <div id="changeAddressForm" style="display: none;">
+        <h4>Change Address</h4>
+        <form method="POST" action="{% url 'customer:update_address' %}">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label for="nav_postal_code" class="form-label">Postal Code</label>
+            <input type="text" class="form-control" id="nav_postal_code" name="postal_code" value="{{ user.postal_code }}" required>
+            <div id="nav_postalLoading" class="loading-indicator">Fetching address...</div>
+            <div id="nav_postalError" class="error-message">Could not find address for this PIN code. Please enter manually.</div>
+          </div>
+          <div class="mb-3">
+            <label for="nav_street_address" class="form-label">Street Address</label>
+            <input type="text" class="form-control" id="nav_street_address" name="street_address" value="{{ user.street_address }}" required>
+          </div>
+          <div class="mb-3">
+            <label for="nav_city" class="form-label">City</label>
+            <input type="text" class="form-control" id="nav_city" name="city" value="{{ user.city }}" required>
+          </div>
+          <div class="mb-3">
+            <label for="nav_state" class="form-label">State</label>
+            <input type="text" class="form-control" id="nav_state" name="state" value="{{ user.state }}" required>
+          </div>
+          <div class="mb-3">
+            <label for="nav_latitude" class="form-label">Latitude</label>
+            <input type="number" step="any" class="form-control" id="nav_latitude" name="latitude" value="{{ user.latitude }}" readonly>
+          </div>
+          <div class="mb-3">
+            <label for="nav_longitude" class="form-label">Longitude</label>
+            <input type="number" step="any" class="form-control" id="nav_longitude" name="longitude" value="{{ user.longitude }}" readonly>
+            <button type="button" class="btn btn-link mt-2 p-0" id="nav_selectLocationBtn" data-bs-toggle="modal" data-bs-target="#nav_mapModal">Select from Map</button>
+          </div>
+          <button type="submit" class="btn btn-prim">Save Address</button>
+          <button type="button" class="btn btn-secondary" id="address_closePanel">Close</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Location Modal with Map -->
+    <div class="modal fade" id="nav_mapModal" tabindex="-1" aria-labelledby="nav_mapModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="nav_mapModalLabel">Select Your Location</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div id="nav_map"></div>
+            <p class="mt-2">Selected Location: <span id="nav_selectedLocation">Click or drag to select</span></p>
+            <input type="hidden" id="nav_mapLatitude" name="latitude">
+            <input type="hidden" id="nav_mapLongitude" name="longitude">
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-pri" id="nav_saveLocation">Save Location</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-ENjdO4Dr2bkBIFxQpeoTz1HIcje39Wm4jDKdf19U8gI4ddQ3GYNS7NTKfAdVQSZe"
+      crossorigin="anonymous"
+    ></script>
+
+    <script>
+      // Map initialization
+      window.initNavMap = function() {
+        if (!window.navMapInstance) {
+          const defaultLocation = { lat: 20.5937, lng: 78.9629 };
+          window.navMapInstance = L.map('nav_map').setView([defaultLocation.lat, defaultLocation.lng], 5);
+
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          }).addTo(window.navMapInstance);
+
+          delete L.Icon.Default.prototype._getIconUrl;
+          L.Icon.Default.mergeOptions({
+            iconRetinaUrl: '{% static "leaflet/images/marker-icon-2x.png" %}',
+            iconUrl: '{% static "leaflet/images/marker-icon.png" %}',
+            shadowUrl: '{% static "leaflet/images/marker-shadow.png" %}'
+          });
+
+          window.navMarkerInstance = L.marker([defaultLocation.lat, defaultLocation.lng], { draggable: true }).addTo(window.navMapInstance);
+        }
+
+        setTimeout(() => {
+          window.navMapInstance.invalidateSize();
+        }, 100);
+
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(
+            (position) => {
+              const userLocation = {
+                lat: position.coords.latitude,
+                lng: position.coords.longitude,
+              };
+              window.navMapInstance.setView([userLocation.lat, userLocation.lng], 12);
+              window.navMarkerInstance.setLatLng([userLocation.lat, userLocation.lng]);
+              updateLocationDisplay(userLocation);
+            },
+            () => {
+              updateLocationDisplay(defaultLocation);
+            }
+          );
+        } else {
+          updateLocationDisplay(defaultLocation);
+        }
+
+        window.navMapInstance.on('click', (event) => {
+          const location = {
+            lat: event.latlng.lat,
+            lng: event.latlng.lng,
+          };
+          window.navMarkerInstance.setLatLng([location.lat, location.lng]);
+          updateLocationDisplay(location);
+        });
+
+        window.navMarkerInstance.on('dragend', () => {
+          const location = {
+            lat: window.navMarkerInstance.getLatLng().lat,
+            lng: window.navMarkerInstance.getLatLng().lng,
+          };
+          updateLocationDisplay(location);
+        });
+
+        function updateLocationDisplay(location) {
+          document.getElementById('nav_selectedLocation').textContent = `Lat: ${location.lat.toFixed(4)}, Lng: ${location.lng.toFixed(4)}`;
+          document.getElementById('nav_mapLatitude').value = location.lat;
+          document.getElementById('nav_mapLongitude').value = location.lng;
+        }
+      };
+
+      // Event Listeners
+      const editProfileBtn = document.getElementById('editProfileBtn');
+      const changePasswordBtn = document.getElementById('changePasswordBtn');
+      const changeAddressBtn = document.getElementById('changeAddressBtn');
+      const profilePanel = document.getElementById('profilePanel');
+      const overlay = document.getElementById('nav_overlay');
+      const profileClosePanel = document.getElementById('profile_closePanel');
+      const passwordClosePanel = document.getElementById('password_closePanel');
+      const addressClosePanel = document.getElementById('address_closePanel');
+      const profileToggle = document.getElementById('profileToggle');
+      const profileDropdown = document.getElementById('profileDropdown');
+      const saveLocationBtn = document.getElementById('nav_saveLocation');
+      const mapModal = document.getElementById('nav_mapModal');
+      const editProfileForm = document.getElementById('editProfileForm');
+      const changePasswordForm = document.getElementById('changePasswordForm');
+      const changeAddressForm = document.getElementById('changeAddressForm');
+      const selectLocationBtn = document.getElementById('nav_selectLocationBtn');
+      const locationBtn = document.getElementById('locationBtn');
+
+      mapModal.addEventListener('shown.bs.modal', function () {
+        if (typeof L === 'undefined') {
+          setTimeout(() => {
+            if (typeof L !== 'undefined') {
+              window.initNavMap();
+            } else {
+              alert('Failed to load Leaflet library.');
+            }
+          }, 1000);
+        } else {
+          window.initNavMap();
+          const lat = document.getElementById('nav_latitude').value;
+          const lng = document.getElementById('nav_longitude').value;
+          if (lat && lng) {
+            window.navMapInstance.setView([lat, lng], 12);
+            window.navMarkerInstance.setLatLng([lat, lng]);
+          }
+        }
+      });
+
+      profileToggle.addEventListener('click', (e) => {
+        e.preventDefault();
+        profileDropdown.classList.toggle('show');
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!profileToggle.contains(e.target) && !profileDropdown.contains(e.target)) {
+          profileDropdown.classList.remove('show');
+        }
+      });
+
+      function showPanel(formToShow) {
+        [editProfileForm, changePasswordForm, changeAddressForm].forEach(form => {
+          form.style.display = 'none';
+        });
+        formToShow.style.display = 'block';
+        profilePanel.classList.add('active');
+        overlay.classList.add('active');
+      }
+
+      editProfileBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        showPanel(editProfileForm);
+        profileDropdown.classList.remove('show');
+      });
+
+      changePasswordBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        showPanel(changePasswordForm);
+        profileDropdown.classList.remove('show');
+      });
+
+      changeAddressBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        showPanel(changeAddressForm);
+        profileDropdown.classList.remove('show');
+      });
+
+      profileClosePanel.addEventListener('click', () => {
+        profilePanel.classList.remove('active');
+        overlay.classList.remove('active');
+      });
+
+      passwordClosePanel.addEventListener('click', () => {
+        profilePanel.classList.remove('active');
+        overlay.classList.remove('active');
+      });
+
+      addressClosePanel.addEventListener('click', () => {
+        profilePanel.classList.remove('active');
+        overlay.classList.remove('active');
+      });
+
+      overlay.addEventListener('click', () => {
+        profilePanel.classList.remove('active');
+        overlay.classList.remove('active');
+      });
+
+      document.addEventListener('DOMContentLoaded', () => {
+        const alerts = document.querySelectorAll('.alert');
+        alerts.forEach(alert => {
+          setTimeout(() => {
+            alert.classList.remove('show');
+            alert.classList.add('fade');
+            setTimeout(() => alert.remove(), 150);
+          }, 2000);
+        });
+      });
+
+      saveLocationBtn.addEventListener('click', () => {
+        const latitude = document.getElementById('nav_mapLatitude').value;
+        const longitude = document.getElementById('nav_mapLongitude').value;
+
+        if (latitude && longitude) {
+          if (profilePanel.classList.contains('active')) {
+            document.getElementById('nav_latitude').value = latitude;
+            document.getElementById('nav_longitude').value = longitude;
+            bootstrap.Modal.getInstance(mapModal).hide();
+          } else {
+            fetch("{% url 'customer:update_location' %}", {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCsrfToken(),
+              },
+              body: JSON.stringify({
+                latitude: latitude,
+                longitude: longitude,
+              }),
+            })
+            .then(response => response.json())
+            .then(data => {
+              if (data.success) {
+                alert(data.message);
+                bootstrap.Modal.getInstance(mapModal).hide();
+              } else {
+                alert('Error: ' + data.error);
+              }
+            })
+            .catch(error => {
+              alert('Error updating location');
+            });
+          }
+        }
+      });
+
+      function getCsrfToken() {
+        return document.querySelector('[name=csrfmiddlewaretoken]').value;
+      }
+
+      // Postal Code Autofill with Feedback
+      const postalCodeInput = document.getElementById('nav_postal_code');
+      const streetAddressInput = document.getElementById('nav_street_address');
+      const cityInput = document.getElementById('nav_city');
+      const stateInput = document.getElementById('nav_state');
+      const latitudeInput = document.getElementById('nav_latitude');
+      const longitudeInput = document.getElementById('nav_longitude');
+      const loadingIndicator = document.getElementById('nav_postalLoading');
+      const errorMessage = document.getElementById('nav_postalError');
+
+      async function fetchAddressFromPostalCode(postalCode) {
+        const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(postalCode)}&format=json&addressdetails=1&countrycodes=IN&limit=1`;
+        try {
+          loadingIndicator.style.display = 'block';
+          errorMessage.style.display = 'none';
+          const response = await fetch(url);
+          const data = await response.json();
+          loadingIndicator.style.display = 'none';
+          
+          if (data.length > 0 && data[0].address) {
+            const address = data[0].address;
+            return {
+              street: address.road || address.street || address.neighbourhood || '',
+              city: address.city || address.town || address.village || address.county || '',
+              state: address.state || '',
+              postalCode: address.postcode || postalCode,
+              latitude: data[0].lat,
+              longitude: data[0].lon
+            };
+          }
+          return null;
+        } catch (error) {
+          console.error('Error fetching address:', error);
+          loadingIndicator.style.display = 'none';
+          errorMessage.style.display = 'block';
+          return null;
+        }
+      }
+
+      function debounce(func, wait) {
+        let timeout;
+        return function (...args) {
+          clearTimeout(timeout);
+          timeout = setTimeout(() => func.apply(this, args), wait);
+        };
+      }
+
+      const debouncedFetchAddress = debounce(async (postalCode) => {
+        if (postalCode.length === 6) {
+          const address = await fetchAddressFromPostalCode(postalCode);
+          if (address) {
+            streetAddressInput.value = address.street || '';
+            cityInput.value = address.city || '';
+            stateInput.value = address.state || '';
+            latitudeInput.value = address.latitude || '';
+            longitudeInput.value = address.longitude || '';
+            errorMessage.style.display = 'none';
+          } else {
+            streetAddressInput.value = '';
+            cityInput.value = '';
+            stateInput.value = '';
+            latitudeInput.value = '';
+            longitudeInput.value = '';
+            errorMessage.style.display = 'block';
+          }
+        } else {
+          errorMessage.style.display = 'none';
+        }
+      }, 500);
+
+      postalCodeInput.addEventListener('input', (e) => {
+        const postalCode = e.target.value;
+        debouncedFetchAddress(postalCode);
+      });
+
+      [streetAddressInput, cityInput, stateInput].forEach(input => {
+        input.addEventListener('focus', () => {
+          errorMessage.style.display = 'none';
+        });
+      });
+    </script>
+  </body>
+</html>
